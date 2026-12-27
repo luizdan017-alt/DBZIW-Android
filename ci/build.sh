@@ -25,7 +25,8 @@ TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 CC="$TC/aarch64-linux-android26-clang"; CXX="$CC++"
 [ -x "$CC" ] || die "NDK sem $CC"
 BT="$(ls -d "${ANDROID_HOME:?}"/build-tools/* | sort -V | tail -n 1)"
-JAR="$(ls -d "$ANDROID_HOME"/platforms/android-[0-9]* | sort -V | tail -n 1)/android.jar"
+# so plataformas finais (nada de -beta nem -ext)
+JAR="$(ls -d "$ANDROID_HOME"/platforms/android-* | grep -E '/android-[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1)/android.jar"
 echo "NDK $NDK | build-tools $BT | $JAR"
 
 step "Runtime do port (v1.1)"
@@ -102,7 +103,9 @@ drivers() {
     $CC -std=gnu11 -fPIC -O2 -w -I"$VKD/src/hook" -shared -Wl,-soname,lib$h.so -Wl,-z,global -o "$DRV/lib$h.so" "$VKD/src/hook/$h.c" -L"$DRV" -lhook_impl -llog -ldl -s || return 1
   done
   $CXX $CXXF -shared -Wl,-soname,libvkdrv.so -o "$DRV/libvkdrv.so" "$VKD/src/iw_vkdrv.cpp" "$VKD/src/driver.cpp" $LNS -landroid $LNKF || return 1
-  "$TC/llvm-nm" -D "$DRV/libvkdrv.so" | grep -q " T iw_vkdrv_open"
+  # sem pipe: com pipefail, "nm | grep -q" falha mesmo quando o simbolo existe (o grep fecha o pipe antes)
+  local syms; syms="$("$TC/llvm-nm" -D "$DRV/libvkdrv.so")" || return 1
+  case "$syms" in *" T iw_vkdrv_open"*) ;; *) echo "libvkdrv.so nao exporta iw_vkdrv_open"; return 1 ;; esac
 }
 # "if drivers" desliga o set -e dentro da funcao: por isso cada comando tem o seu "|| return 1"
 if drivers; then cp "$DRV"/*.so "$LIB"/; else echo "::warning::APK sem suporte a driver personalizado (a libadrenotools nao compilou)"; fi
