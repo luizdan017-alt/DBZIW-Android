@@ -17,6 +17,9 @@ void vkgl_stats(unsigned *pipelines, unsigned *submits, unsigned *passes);
 
 /* apresentacao numa superficie ja criada no VkcCtx (c->surface). present: */
 enum { VKGL_PRESENT_OK = 0, VKGL_PRESENT_STALE = 1, VKGL_PRESENT_LOST = 2, VKGL_PRESENT_ERROR = -1 };
+/* cache de pipelines em disco: o caminho (antes de iniciar) e a gravacao (so grava se houve pipeline novo) */
+void vkgl_set_cache(const char *path);
+void vkgl_save_cache(void);
 int vkgl_swap_create(void);
 void vkgl_swap_destroy(void);
 int vkgl_swap_present(void);

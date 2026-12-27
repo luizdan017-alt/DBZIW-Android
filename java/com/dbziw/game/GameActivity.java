@@ -33,7 +33,8 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     private SurfaceView sv;
     private TouchOverlay pad;
     private TextView logView, fpsView;
-    private Widgets.GlossyButton menuBtn, doneBtn, fpsToggle;
+    private MenuButton menuBtn;
+    private Widgets.GlossyButton doneBtn, fpsToggle;
     private PadEditPanel padPanel;
     private LinearLayout menu;
 
@@ -115,16 +116,13 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         lp.topMargin = 56;
         root.addView(logView, lp);
 
-        menuBtn = new Widgets.GlossyButton(this, false);
-        menuBtn.setLabel("MENU");
-        menuBtn.setTextFraction(0.46f);
-        menuBtn.setOnClickListener(new View.OnClickListener() {
+        menuBtn = new MenuButton(this, prefs, new Runnable() {
             @Override
-            public void onClick(View v) {
+            public void run() {
                 openMenu();
             }
         });
-        root.addView(menuBtn, new FrameLayout.LayoutParams((int) Ui.dp(this, 112), (int) Ui.dp(this, 44), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        root.addView(menuBtn, new FrameLayout.LayoutParams((int) Ui.dp(this, 92), (int) Ui.dp(this, 40), Gravity.TOP | Gravity.START));
 
         padPanel = new PadEditPanel(this, pad);
         padPanel.setVisibility(View.GONE);
@@ -207,6 +205,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                 vkWatch = !new File(getFilesDir(), "vulkan_falhou.txt").exists();
                 if (!vkWatch) Toast.makeText(this, "O Vulkan falhou antes: usando o OpenGL ES. Desligue e ligue o Vulkan nos Ajustes para tentar de novo.", Toast.LENGTH_LONG).show();
             }
+            Native.setCpuLevel(prefs.getInt("cpu_level", -1));
             nativeOk = true;
         } catch (Throwable t) {
             Toast.makeText(this, "Não foi possível carregar a biblioteca do jogo: " + t, Toast.LENGTH_LONG).show();

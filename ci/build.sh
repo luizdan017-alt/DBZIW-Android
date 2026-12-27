@@ -13,7 +13,7 @@ find_input() { local f; for f in "$ROOT/$1" "$ROOT/inputs/$1"; do [ -f "$f" ] &&
 VITA_REPO="https://github.com/arielxflores/DBZ-Infinite-World-Vita.git"
 VITA_COMMIT="679fb72a66a7245ff3d9ede841605bd969c85ad1"   # tag v1.1
 ELF_SHA1="809149383c0052f4968203d49dd1b65b5b887cd8"      # SLUS_218.42 (USA)
-VERSION_CODE=9; VERSION_NAME=1.0
+VERSION_CODE=10; VERSION_NAME=1.1
 JOBS="${JOBS:-$(nproc)}"
 
 echo "::group::Conferencia"
@@ -45,6 +45,7 @@ ELF="$(cd "$(dirname "$ELF")" && pwd)/SLUS_218.42"
 [ "$(ls "$GEN" | wc -l)" -eq 74 ] || die "gen-usa deveria ter 74 arquivos e tem $(ls "$GEN" | wc -l)"
 
 step "Ajustes para arm64 e para o renderizador"
+python3 "$ROOT/tools/patch_ai.py" "$GEN"
 cp -r "$SRC/runtime" "$RT"
 [ "$(sed -n 266p "$RT/iwcpu.h")" = "#if defined(IW_NEON)" ] || die "iwcpu.h linha 266 nao e a esperada"
 sed -i '266s/#if defined(IW_NEON)/#if defined(IW_NEON) \&\& defined(__arm__)/' "$RT/iwcpu.h"
@@ -82,7 +83,7 @@ add "$GEN/vu1_words.c" -O1; add "$GEN/table.c" -O1
 for f in "$GEN"/code_*.c; do add "$f" -O1; done
 for n in main kernel hw gs vif mmi vu0 iop cdimage pad mc cri ams audio padscript movie hle_libc hle_skin hle_mesh wide upload_replace trace tasks plyworker qte tex_patch ux bars cheats hle_skel selftest calltrace ipu; do add "$RT/$n.c" -O1; done
 for n in gsref/gs_core gsref/gs_vu1 gsref/gsref_shim; do add "$RT/$n.c" -O2; done
-add "$NAT/vk/vkcore.c" -O2; add "$NAT/vk/vkselftest.c" -O2
+add "$NAT/iw_ai.c" -O2; add "$NAT/vk/vkcore.c" -O2; add "$NAT/vk/vkselftest.c" -O2
 export CC CFLAGS
 xargs -P "$JOBS" -n 3 sh -c '$CC $CFLAGS $2 -c "$0" -o "$1" || exit 255' < "$LIST" || die "um arquivo nao compilou (veja o erro acima)"
 $CC $CFLAGS -O1 -DIW_VK -c "$NAT/plat_android.c" -o "$OBJ/plat_android.o"

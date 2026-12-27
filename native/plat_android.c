@@ -44,6 +44,7 @@ static void vk_try_start(void);
 
 static int s_out_w = 960, s_out_h = 544;   /* the size of the picture handed to the screen (set by the app) */
 static int s_want_vk;   /* Ajustes: renderizador Vulkan (experimental); o OpenGL ES e o padrao */
+extern int g_iw_cpu_level;   /* iw_ai.c */
 
 struct PlatMutex { pthread_mutex_t m; };
 struct PlatCond { pthread_cond_t c; };
@@ -656,6 +657,11 @@ JNIEXPORT void JNICALL Java_com_dbziw_game_Native_setRenderer(JNIEnv *env, jclas
     s_want_vk = vulkan ? 1 : 0;
 }
 
+JNIEXPORT void JNICALL Java_com_dbziw_game_Native_setCpuLevel(JNIEnv *env, jclass cls, jint level) {
+    (void)env; (void)cls;
+    g_iw_cpu_level = level;
+}
+
 #ifdef IW_VK
 /* ------------------------------------------------------------------ o renderizador Vulkan do jogo
  * <data>/vulkan_testando.txt: existe desde antes de iniciar ate o 120o quadro na tela. Se ainda existir ao abrir o jogo, a vez
@@ -709,6 +715,12 @@ static void vkop_before_present(void *u) {
 static void vkop_presented(void *u) {
     (void)u;
     s_frames++;
+    if (s_frames % 600 == 0) {   /* no fim do log fica claro qual renderizador estava em uso */
+        unsigned pipes, subs, passes;
+        vkgl_stats(&pipes, &subs, &passes);
+        rt_log("vk: %u quadros, %u pipelines, %u submissoes, %u passes", (unsigned)s_frames, pipes, subs, passes);
+        vkgl_save_cache();
+    }
     if (s_vk_frames < VK_OK_FRAMES && ++s_vk_frames == VK_OK_FRAMES) {
         vk_clear("vulkan_testando.txt");
         rt_log("vk: %d quadros na tela: renderizador Vulkan funcionando", VK_OK_FRAMES);
@@ -738,6 +750,9 @@ static void vk_try_start(void) {
     }
     vk_note("vulkan_testando.txt", "iniciando");
     vkc_set_opener(s_drv_dir[0] && s_drv_lib[0] ? iw_vk_open_custom : NULL, NULL);
+    char cache[600];
+    vk_path(cache, sizeof cache, "vulkan_pipelines.bin");
+    vkgl_set_cache(cache);
     static const VkHostOps ops = {vkop_window, vkop_release, vkop_surface, vkop_before_present, vkop_presented, vkop_failed, NULL};
     char why[256] = "";
     if (vkhost_start(&ops, "libvulkan.so", s_out_w, s_out_h, 0, vk_game_log, NULL, why, sizeof why) != 0) {

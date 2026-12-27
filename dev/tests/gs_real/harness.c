@@ -204,6 +204,7 @@ int main(int argc, char **argv) {
     if (vk) {
         static const VkHostOps ops = {h_window, h_release, h_surface, h_before, h_presented, h_failed, NULL};
         char why[256] = "";
+        vkgl_set_cache("/tmp/iwt/pipelines.bin");
         if (vkhost_start(&ops, "libvulkan.so.1", W, H, 1, vklog, NULL, why, sizeof why) != 0) { printf("vkhost_start: %s\n", why); return 1; }
         iw_gpu_select_vulkan();
     }
@@ -226,6 +227,8 @@ int main(int argc, char **argv) {
     printf("apresentacoes: %d\n", s_presents);
     if (vk) {
         unsigned pipes, subs, passes;
+        usleep(200000);   /* a thread de desenho parada */
+        vkgl_save_cache();
         vkgl_stats(&pipes, &subs, &passes);
         /* o que vai para a tela (BGRA, de cabeca para baixo) tem de ser o framebuffer 0 */
         long bad = 0;

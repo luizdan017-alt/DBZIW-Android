@@ -21,15 +21,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /** Launcher em retrato: arte no topo, logo, abas (JOGAR, VIDEO, CONTROLES, DRIVER, MAIS), botao dourado e o cartao do disco,
  *  com a capa e o disco girando. O jogo roda em outro processo. */
 public class LauncherActivity extends Activity implements SettingsPages.Host {
-    private static final int REQ_ISO = 2001, REQ_MOVIES = 2002;
+    private static final int REQ_ISO = 2001;
     private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "DRIVER", "MAIS", "SOBRE"};
 
     private SharedPreferences prefs;
@@ -296,10 +292,6 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         super.onActivityResult(req, res, data);
         if (res != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
-        if (req == REQ_MOVIES) {
-            unpackMovies(u);
-            return;
-        }
         if (req != REQ_ISO) return;
         try {
             getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -369,56 +361,6 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         } catch (Throwable t) {
             Toast.makeText(this, url, Toast.LENGTH_LONG).show();
         }
-    }
-
-    @Override
-    public void importMovies() {
-        try {
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            i.addCategory(Intent.CATEGORY_OPENABLE);
-            i.setType("*/*");
-            startActivityForResult(i, REQ_MOVIES);
-        } catch (Throwable t) {
-            Diag.showError(this, "Abrir o seletor de arquivos", t);
-        }
-    }
-
-    /** Extrai os .mp4 do movies.zip para <dados>/movies (so o nome do arquivo: nada sai da pasta). */
-    private void unpackMovies(final Uri u) {
-        Toast.makeText(this, "Importando os vídeos... não feche o app.", Toast.LENGTH_LONG).show();
-        final File dir = new File(getFilesDir(), "movies");
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                String msg;
-                int n = 0;
-                try (ZipInputStream z = new ZipInputStream(getContentResolver().openInputStream(u))) {
-                    dir.mkdirs();
-                    byte[] buf = new byte[1 << 16];
-                    for (ZipEntry e = z.getNextEntry(); e != null; e = z.getNextEntry()) {
-                        String name = new File(e.getName()).getName();
-                        if (e.isDirectory() || !name.endsWith(".mp4")) continue;
-                        File part = new File(dir, name + ".part");
-                        try (FileOutputStream o = new FileOutputStream(part)) {
-                            for (int r = z.read(buf); r > 0; r = z.read(buf)) o.write(buf, 0, r);
-                        }
-                        if (!part.renameTo(new File(dir, name))) throw new IOException("não consegui gravar " + name);
-                        n++;
-                    }
-                    msg = n == 0 ? "Nenhum .mp4 nesse arquivo." : n + " vídeo(s) importado(s).";
-                } catch (Exception e) {
-                    msg = "Falha ao importar: " + e.getMessage();
-                }
-                final String text = msg;
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        Toast.makeText(LauncherActivity.this, text, Toast.LENGTH_LONG).show();
-                        if (tab == SettingsPages.VIDEO) showTab(tab);
-                    }
-                });
-            }
-        }).start();
     }
 
     @Override

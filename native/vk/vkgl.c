@@ -187,6 +187,9 @@ static VkCommandBuffer cb_get(int which) {
 
 /* Memoria das imagens: o Vulkan so garante 4096 alocacoes ao mesmo tempo e o jogo guarda milhares de texturas, entao as pequenas
    dividem blocos grandes (lista de trechos livres por bloco, ordenada, juntando os vizinhos); as grandes tem alocacao propria. */
+static VkPipelineCache g_pcache;
+static char g_pcache_path[600];
+static unsigned g_pcache_saved;
 #define IMG_BLOCK (32u << 20)
 #define MAX_BLOCKS 96
 typedef struct { VkDeviceSize off, size; } Span;
@@ -961,7 +964,7 @@ static VkPipeline pipe_get(const PipeKey *k, const Prog *pg) {
     gi.renderPass = get_rp(k->hasdepth, 0, 0);
     VkPipeline p = VK_NULL_HANDLE;
     (void)pg;
-    if (!gi.renderPass || C->f.vkCreateGraphicsPipelines(C->dev, VK_NULL_HANDLE, 1, &gi, NULL, &p) != VK_SUCCESS) { fail("vkCreateGraphicsPipelines"); return VK_NULL_HANDLE; }
+    if (!gi.renderPass || C->f.vkCreateGraphicsPipelines(C->dev, g_pcache, 1, &gi, NULL, &p) != VK_SUCCESS) { fail("vkCreateGraphicsPipelines"); return VK_NULL_HANDLE; }
     g_stat_pipes++;
     i = (uint32_t)h & (PIPE_SLOTS - 1);
     for (int n = 0; n < PIPE_SLOTS; n++, i = (i + 1) & (PIPE_SLOTS - 1)) {
@@ -1729,8 +1732,10 @@ void glUniform4f(GLint l, GLfloat a, GLfloat b, GLfloat c, GLfloat d) { uni(l, 4
 static VkCommandPool g_pool;
 static Page *g_zero_page;
 
+static void cache_create(void);
 int vkgl_init_headless(VkcCtx *c, int w, int h) {
     C = c;
+    cache_create();
     g_failed = 0;
     g_err[0] = 0;
     VkCommandPoolCreateInfo pi = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, NULL, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, c->qfam};
@@ -1781,6 +1786,46 @@ void vkgl_shutdown(void) {
     for (int i = 0; i < NSUB; i++) sub_wait(&g_sub[i]);
     C->f.vkDeviceWaitIdle(C->dev);
     C = NULL;   /* o resto (objetos Vulkan) morre com o dispositivo do vkcore */
+}
+
+/* ---------------------------------------------------------------- cache de pipelines */
+void vkgl_set_cache(const char *path) { snprintf(g_pcache_path, sizeof g_pcache_path, "%s", path ? path : ""); }
+
+static void cache_create(void) {
+    void *data = NULL;
+    long n = 0;
+    FILE *f = g_pcache_path[0] ? fopen(g_pcache_path, "rb") : NULL;
+    if (f) {
+        fseek(f, 0, SEEK_END);
+        n = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        if (n > 0 && n < (32 << 20)) data = malloc((size_t)n);
+        if (!data || fread(data, 1, (size_t)n, f) != (size_t)n) n = 0;
+        fclose(f);
+    }
+    /* dados de outro driver sao recusados pelo proprio driver (cabecalho do cache) */
+    VkPipelineCacheCreateInfo ci = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, NULL, 0, (size_t)n, data};
+    if (C->f.vkCreatePipelineCache(C->dev, &ci, NULL, &g_pcache) != VK_SUCCESS) g_pcache = VK_NULL_HANDLE;
+    free(data);
+}
+
+void vkgl_save_cache(void) {
+    unsigned pipes, subs, passes;
+    vkgl_stats(&pipes, &subs, &passes);
+    if (!C || !g_pcache || !g_pcache_path[0] || pipes == g_pcache_saved) return;
+    size_t n = 0;
+    if (C->f.vkGetPipelineCacheData(C->dev, g_pcache, &n, NULL) != VK_SUCCESS || !n || n > (32u << 20)) return;
+    void *data = malloc(n);
+    if (data && C->f.vkGetPipelineCacheData(C->dev, g_pcache, &n, data) == VK_SUCCESS) {
+        char tmp[640];
+        snprintf(tmp, sizeof tmp, "%s.tmp", g_pcache_path);
+        FILE *f = fopen(tmp, "wb");
+        if (f) {
+            size_t w = fwrite(data, 1, n, f);
+            if (fclose(f) == 0 && w == n && rename(tmp, g_pcache_path) == 0) g_pcache_saved = pipes;
+        }
+    }
+    free(data);
 }
 
 /* ---------------------------------------------------------------- apresentacao */

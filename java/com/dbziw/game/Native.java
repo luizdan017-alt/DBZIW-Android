@@ -26,6 +26,9 @@ public final class Native {
     /** 1 = renderizador Vulkan (experimental), 0 = OpenGL ES (padrao). Chamar antes de start(); o driver vem de setGpuDriver. */
     public static native void setRenderer(int vulkan);
 
+    /** Nivel da CPU nas lutas: -1 = o do jogo, 0 a 15 = forcado. Chamar antes de start(). */
+    public static native void setCpuLevel(int level);
+
     public static native void setSurface(Surface s);
 
     /** 1 = imagem ISO 9660, 0 = nao e, -1 = ilegivel. */

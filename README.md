@@ -13,8 +13,8 @@ Este repositório **não contém nem distribui** a ISO, o executável, o código
 | Parte | Situação |
 |---|---|
 | Build no GitHub Actions | simulado em computador, **ainda não executado no GitHub** |
-| Launcher (banner, abas, editor de controles, importação de vídeos) | compila; ainda não validado no aparelho |
-| Vídeos por hardware (MediaCodec) | compila; **ainda não testado no aparelho** |
+| Launcher (banner, abas, editor de controles, dificuldade da CPU) | compila; ainda não validado no aparelho |
+| Dificuldade da CPU | feita pela análise do executável; **ainda não testada no aparelho** |
 | Renderizador OpenGL ES | padrão |
 | Renderizador Vulkan | experimental: testado só em computador, **ainda não no aparelho** |
 | Drivers de GPU (Turnip) | testados só em computador |
@@ -30,14 +30,9 @@ Cada envio para `main` compila o APK. Para compilar sem mudar nada: *Actions →
 
 A chave em `inputs/debug.keystore` é a mesma do APK já instalado: não a troque, senão o Android exige desinstalar o app, o que apaga os saves.
 
-## Vídeos por hardware
+## Vídeos
 
-Sem cópias MP4, o port decodifica as cenas do jogo (MPEG-2) por software. Para tocá-las com o decodificador H.264 do aparelho:
-
-1. Extraia da sua ISO os arquivos `.SFD` da pasta `USR` (por exemplo com o ZArchiver).
-2. Em *Releases*, crie uma release com a tag `videos` e anexe os `.SFD`.
-3. Em *Actions → Videos → Run workflow*. Ao terminar, baixe `movies.zip` da mesma release.
-4. No app: *Vídeo → Importar vídeos*.
+Os vídeos do jogo são MPEG-2 e hoje são decodificados por software.
 
 ## Organização
 

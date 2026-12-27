@@ -33,8 +33,6 @@ final class SettingsPages {
 
         void editControls();
 
-        void importMovies();
-
         void openLink(String url);
 
         void reload();
@@ -246,18 +244,8 @@ final class SettingsPages {
         boolRow("Mostrar o FPS no jogo", "Um contador de quadros por segundo no canto da tela.", "show_fps", false);
         storeSection(0);
         sectionTitle("Vídeos (cenas)");
-        File[] fs = new File(context.getFilesDir(), "movies").listFiles();
-        int n = 0;
-        if (fs != null) for (File f : fs) if (f.getName().endsWith(".mp4")) n++;
-        note(n == 0 ? "Nenhum vídeo importado: as cenas são decodificadas por software (CPU)."
-                : n + " vídeo(s) em MP4: tocados pelo decodificador do aparelho.");
+        note("Os vídeos do jogo são MPEG-2 e este port os decodifica por software (CPU).");
         note("Decodificador H.264: " + hardwareDecoder("video/avc"));
-        actionRow("IMPORTAR VÍDEOS (movies.zip)", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                host.importMovies();
-            }
-        });
     }
 
     private static String hardwareDecoder(String mime) {
@@ -324,6 +312,17 @@ final class SettingsPages {
     }
 
     private void more() {
+        sectionTitle("Luta");
+        final int[] levels = {-1, 0, 3, 7, 11, 15};
+        int at = 0;
+        for (int k = 0; k < levels.length; k++) if (levels[k] == prefs.getInt("cpu_level", -1)) at = k;
+        row("Dificuldade da CPU", "\"Do jogo\" mantém a escolha dos menus. As outras forçam o nível da IA em todas as lutas. Vale na próxima vez que o jogo iniciar.",
+                stepper(new String[]{"Do jogo", "Muito fácil", "Fácil", "Normal", "Difícil", "Máxima"}, at, new Choice() {
+                    @Override
+                    public void chosen(int idx) {
+                        prefs.edit().putInt("cpu_level", levels[idx]).commit();
+                    }
+                }));
         storeSection(1);
         sectionTitle("Desempenho");
         boolRow("Usar os núcleos rápidos", "Mantém as partes pesadas do jogo nos núcleos mais rápidos (recomendado).", "big_cores", true);
@@ -359,7 +358,7 @@ final class SettingsPages {
                         }).show();
             }
         });
-        note("Versão 1.0  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
+        note("Versão 1.1  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
     }
 
     private void link(String title, String url, String what, boolean main) {
