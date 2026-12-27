@@ -1,0 +1,334 @@
+package com.dbziw.game;
+
+import java.io.File;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+/** As opcoes das abas VIDEO, CONTROLES, DRIVER e MAIS do launcher. As opcoes do jogo (Exibicao, Extras, Jogador 1/2) sao as
+ *  mesmas da tela "segure SELECT" e vao para settings.txt. */
+final class SettingsPages {
+    static final int VIDEO = 1, CONTROLS = 2, DRIVER = 3, MORE = 4;
+
+    interface Host {
+        void showLog();
+
+        void resetPad();
+
+        void clearShaderCache();
+
+        void openVulkanTest();
+
+        void openDrivers();
+
+        void reload();
+    }
+
+    private interface Choice {
+        void chosen(int idx);
+    }
+
+    private final Context context;
+    private final SharedPreferences prefs;
+    private final SettingsStore store;
+    private final Host host;
+    private LinearLayout content;
+
+    SettingsPages(Context c, SharedPreferences prefs, SettingsStore store, Host host) {
+        this.context = c;
+        this.prefs = prefs;
+        this.store = store;
+        this.host = host;
+    }
+
+    private Context getContext() {
+        return context;
+    }
+
+    /* ---------------------------------------------------------------- pecas */
+    private TextView text(String s, float sp, int color, boolean bold) {
+        TextView t = new TextView(getContext());
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    /** Seletor com setas: toque nas setas (ou no nome) para passar para a proxima opcao. */
+    private View stepper(final String[] labels, int cur, final Choice cb) {
+        Context c = getContext();
+        final int[] idx = {cur};
+        LinearLayout box = new LinearLayout(c);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setBackground(Ui.rounded(0x55000000, Ui.dp(c, 22), Ui.LINE, Ui.dp(c, 1)));
+        final TextView left = text("‹", 22, Ui.AQUA, true);
+        final TextView mid = text(labels[cur], 14, Ui.TEXT, true);
+        final TextView rightArrow = text("›", 22, Ui.AQUA, true);
+        mid.setGravity(Gravity.CENTER);
+        mid.setSingleLine(true);
+        left.setGravity(Gravity.CENTER);
+        rightArrow.setGravity(Gravity.CENTER);
+        int pad = (int) Ui.dp(c, 12);
+        left.setPadding(pad, (int) Ui.dp(c, 4), pad, (int) Ui.dp(c, 6));
+        rightArrow.setPadding(pad, (int) Ui.dp(c, 4), pad, (int) Ui.dp(c, 6));
+        View.OnClickListener next = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Sfx.nav();
+                idx[0] = (idx[0] + 1) % labels.length;
+                mid.setText(labels[idx[0]]);
+                cb.chosen(idx[0]);
+            }
+        };
+        left.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Sfx.nav();
+                idx[0] = (idx[0] + labels.length - 1) % labels.length;
+                mid.setText(labels[idx[0]]);
+                cb.chosen(idx[0]);
+            }
+        });
+        rightArrow.setOnClickListener(next);
+        mid.setOnClickListener(next);
+        box.addView(left);
+        box.addView(mid, new LinearLayout.LayoutParams(0, -2, 1f));
+        box.addView(rightArrow);
+        return box;
+    }
+
+    private void divider() {
+        View v = new View(getContext());
+        v.setBackgroundColor(0x33FFFFFF);
+        content.addView(v, new LinearLayout.LayoutParams(-1, 1));
+    }
+
+    private void sectionTitle(String s) {
+        TextView t = text(s.toUpperCase(), 12, Ui.AMBER, true);
+        t.setPadding(0, (int) Ui.dp(getContext(), 8), 0, (int) Ui.dp(getContext(), 4));
+        content.addView(t);
+    }
+
+    private void row(String rowTitle, String help, View control) {
+        Context c = getContext();
+        LinearLayout r = new LinearLayout(c);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(0, (int) Ui.dp(c, 9), 0, (int) Ui.dp(c, 9));
+        LinearLayout left = new LinearLayout(c);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.addView(text(rowTitle, 15, Ui.TEXT, true));
+        if (help != null) {
+            TextView h = text(help, 11.5f, Ui.DIM, false);
+            h.setPadding(0, (int) Ui.dp(c, 2), 0, 0);
+            left.addView(h);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+        lp.rightMargin = (int) Ui.dp(c, 16);
+        r.addView(left, lp);
+        r.addView(control, new LinearLayout.LayoutParams((int) Ui.dp(c, 148), -2));
+        content.addView(r);
+        divider();
+    }
+
+    private void boolRow(String rowTitle, String help, final String key, boolean def) {
+        boolean cur = prefs.getBoolean(key, def);
+        row(rowTitle, help, stepper(new String[]{"Desligado", "Ligado"}, cur ? 1 : 0, new Choice() {
+            @Override
+            public void chosen(int idx) {
+                prefs.edit().putBoolean(key, idx == 1).commit();
+            }
+        }));
+    }
+
+    private void sliderRow(String rowTitle, final String key, final int min, final int max, int def, final String unit) {
+        Context c = getContext();
+        LinearLayout r = new LinearLayout(c);
+        r.setOrientation(LinearLayout.VERTICAL);
+        r.setPadding(0, (int) Ui.dp(c, 9), 0, (int) Ui.dp(c, 9));
+        LinearLayout top = new LinearLayout(c);
+        top.addView(text(rowTitle, 15, Ui.TEXT, true), new LinearLayout.LayoutParams(0, -2, 1f));
+        final TextView val = text(prefs.getInt(key, def) + unit, 14, Ui.AQUA, true);
+        top.addView(val);
+        r.addView(top);
+        SeekBar sb = new SeekBar(c);
+        sb.setMax(max - min);
+        sb.setProgress(prefs.getInt(key, def) - min);
+        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar s, int p, boolean user) {
+                val.setText((p + min) + unit);
+                if (user) prefs.edit().putInt(key, p + min).commit();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar s) {
+                prefs.edit().putInt(key, s.getProgress() + min).commit();
+            }
+        });
+        r.addView(sb);
+        content.addView(r);
+        divider();
+    }
+
+    private void actionRow(String label, View.OnClickListener l) {
+        Context c = getContext();
+        Widgets.GlossyButton b = new Widgets.GlossyButton(c, false);
+        b.setLabel(label);
+        b.setTextFraction(0.34f);
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, (int) Ui.dp(c, 54));
+        lp.topMargin = (int) Ui.dp(c, 8);
+        content.addView(b, lp);
+    }
+
+    /* ---------------------------------------------------------------- abas */
+    private void storeSection(int i) {
+        SettingsStore.Section s = store.sections[i];
+        sectionTitle(s.title);
+        for (final SettingsStore.Item it : s.items) {
+            row(it.title, it.help, stepper(it.labels, store.index(it), new Choice() {
+                @Override
+                public void chosen(int idx) {
+                    store.set(it, idx);
+                }
+            }));
+        }
+    }
+
+    private void note(String s) {
+        TextView t = text(s, 11.5f, Ui.DIM, false);
+        t.setPadding(0, (int) Ui.dp(context, 10), 0, (int) Ui.dp(context, 4));
+        content.addView(t);
+    }
+
+    private void video() {
+        sectionTitle("Resolução");
+        int oi = Quality.outIndex(prefs.getInt("out_size", 0));
+        int si = Quality.scaleIndex(prefs.getInt("res_pct", 100));
+        final TextView info = text(Quality.describe(oi, Quality.SCALES[si]), 11.5f, Ui.AQUA, false);
+        row("Tamanho da imagem", "Maior = mais nítido e mais pesado. 960×544 é o padrão. Vale na próxima vez que o jogo iniciar.",
+                stepper(Quality.OUT_LABELS, oi, new Choice() {
+                    @Override
+                    public void chosen(int idx) {
+                        prefs.edit().putInt("out_size", idx).commit();
+                        info.setText(Quality.describe(idx, prefs.getInt("res_pct", 100)));
+                    }
+                }));
+        row("Escala de resolução", "Acima de 100%: bordas mais lisas e mais pesado. Abaixo: mais leve. Vale na próxima vez que o jogo iniciar.",
+                stepper(Quality.scaleLabels(), si, new Choice() {
+                    @Override
+                    public void chosen(int idx) {
+                        prefs.edit().putInt("res_pct", Quality.SCALES[idx]).commit();
+                        info.setText(Quality.describe(prefs.getInt("out_size", 0), Quality.SCALES[idx]));
+                    }
+                }));
+        content.addView(info);
+        boolRow("Mostrar o FPS no jogo", "Um contador de quadros por segundo no canto da tela.", "show_fps", false);
+        storeSection(0);
+    }
+
+    private void controls() {
+        sectionTitle("Controles na tela");
+        sliderRow("Transparência geral dos controles", "pad_opacity", 10, 100, 55, "%");
+        sliderRow("Tamanho geral dos controles", "pad_size", 60, 160, 100, "%");
+        boolRow("Vibração ao tocar", "Uma vibração curta quando um botão é pressionado.", "haptics", true);
+        boolRow("Analógico flutuante", "O analógico aparece onde o dedo toca, dentro da zona dele.", "stick_float", false);
+        boolRow("Esconder com um controle físico", "Ao usar um controle Bluetooth ou USB, os botões da tela somem.", "auto_hide", true);
+        boolRow("Pausar ao abrir o menu do jogo", "O jogo fica parado enquanto o menu está aberto.", "pause_on_menu", true);
+        actionRow("RESTAURAR OS CONTROLES", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.resetPad();
+            }
+        });
+        note("Para escolher quais botões aparecem e ajustar cada um: dentro do jogo, toque em MENU e em \"Editar os controles\".");
+        storeSection(2);
+        storeSection(3);
+    }
+
+    private void driver() {
+        sectionTitle("Renderizador");
+        row("Renderizador",
+                "OpenGL ES é o padrão. O Vulkan é experimental: se não iniciar ou falhar, o jogo volta ao OpenGL ES (escolha Vulkan de novo para tentar outra vez).",
+                stepper(new String[]{"OpenGL ES", "Vulkan"}, prefs.getBoolean("renderer_vulkan", false) ? 1 : 0, new Choice() {
+                    @Override
+                    public void chosen(int idx) {
+                        prefs.edit().putBoolean("renderer_vulkan", idx == 1).commit();
+                        new File(context.getFilesDir(), "vulkan_falhou.txt").delete();
+                        new File(context.getFilesDir(), "vulkan_testando.txt").delete();
+                    }
+                }));
+        actionRow("DRIVERS DE GPU (VULKAN)", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.openDrivers();
+            }
+        });
+        actionRow("TESTAR O VULKAN DO APARELHO", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.openVulkanTest();
+            }
+        });
+    }
+
+    private void more() {
+        storeSection(1);
+        sectionTitle("Desempenho");
+        boolRow("Usar os núcleos rápidos", "Mantém as partes pesadas do jogo nos núcleos mais rápidos (recomendado).", "big_cores", true);
+        boolRow("Vídeos em outro núcleo (experimental)", "Pode reduzir os travamentos dos vídeos. Se algo ficar estranho, desligue.", "ipu_thread", false);
+        boolRow("Guardar os shaders compilados", "Evita as pequenas travadas quando um efeito aparece pela primeira vez.", "shader_cache", true);
+        actionRow("LIMPAR OS SHADERS GUARDADOS", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.clearShaderCache();
+            }
+        });
+        sectionTitle("Diagnóstico");
+        boolRow("Mostrar o log no jogo", "O registro de execução por cima da imagem.", "show_log", false);
+        actionRow("VER O LOG DA ÚLTIMA EXECUÇÃO", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.showLog();
+            }
+        });
+        actionRow("RESTAURAR AS CONFIGURAÇÕES DO JOGO", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                        .setTitle("Restaurar configurações")
+                        .setMessage("Voltar menus, HUD, resolução, extras e trapaças ao padrão? Os saves não são tocados.")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                Sfx.ok();
+                                store.resetDefaults();
+                                host.reload();
+                            }
+                        }).show();
+            }
+        });
+        note("Versão 0.8  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
+    }
+
+    void build(int page, LinearLayout into) {
+        content = into;
+        if (page == VIDEO) video();
+        else if (page == CONTROLS) controls();
+        else if (page == DRIVER) driver();
+        else if (page == MORE) more();
+    }
+}

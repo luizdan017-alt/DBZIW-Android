@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""A lista de funcoes GL que o gs_gles.c usa (clang -c e nm -u no gs_gles.c ajustado) esta em native/vk/vkgl_rename.h; para regerar, edite a lista
+neste arquivo e rode. (glDeleteBuffers, glIsProgram, glFlush e glDepthRangef entram por seguranca.)"""
+FNS = ['glActiveTexture', 'glAttachShader', 'glBindAttribLocation', 'glBindBuffer', 'glBindFramebuffer', 'glBindRenderbuffer', 'glBindTexture', 'glBlendEquationSeparate', 'glBlendFunc', 'glBlendFuncSeparate', 'glBufferData', 'glBufferSubData', 'glCheckFramebufferStatus', 'glClear', 'glClearColor', 'glClearDepthf', 'glColorMask', 'glCompileShader', 'glCreateProgram', 'glCreateShader', 'glCullFace', 'glDeleteFramebuffers', 'glDeleteProgram', 'glDeleteRenderbuffers', 'glDeleteShader', 'glDeleteTextures', 'glDepthFunc', 'glDepthMask', 'glDepthRangef', 'glDisable', 'glDisableVertexAttribArray', 'glDrawArrays', 'glDrawElements', 'glEnable', 'glEnableVertexAttribArray', 'glFlush', 'glFramebufferRenderbuffer', 'glFramebufferTexture2D', 'glFrontFace', 'glGenBuffers', 'glGenFramebuffers', 'glGenRenderbuffers', 'glGenTextures', 'glGenerateMipmap', 'glGetError', 'glGetProgramInfoLog', 'glGetProgramiv', 'glGetShaderInfoLog', 'glGetShaderSource', 'glGetShaderiv', 'glGetString', 'glGetUniformLocation', 'glLinkProgram', 'glPixelStorei', 'glReadPixels', 'glRenderbufferStorage', 'glScissor', 'glShaderSource', 'glTexImage2D', 'glTexParameteri', 'glTexSubImage2D', 'glUniform1f', 'glUniform1i', 'glUniform2f', 'glUniform3f', 'glUniform4f', 'glUseProgram', 'glVertexAttribPointer', 'glViewport', 'glDeleteBuffers', 'glIsProgram']
+PLAT = ['plat_gl_init', 'plat_gl_present', 'plat_gl_proc', 'plat_gl_screen']
+import os
+out = ['/* vkgl_rename.h - GERADO por tools/gen_gl_rename.py. Incluir ANTES de <GLES2/gl2.h>. */', '#ifndef VKGL_RENAME_H', '#define VKGL_RENAME_H']
+out += ['#define %s vkgl_%s' % (f, f) for f in FNS + PLAT]
+out += ['#endif', '']
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'native', 'vk', 'vkgl_rename.h'), 'w').write('\n'.join(out))

@@ -1,0 +1,12 @@
+# nada do jogo, chaves ou saidas
+*.iso
+SLUS_*
+gen-usa/
+gen-arm64/
+*.keystore
+*.b64
+*.apk
+__pycache__/
+
+# saidas
+out/
