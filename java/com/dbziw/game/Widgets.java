@@ -231,7 +231,6 @@ final class Widgets {
                     down = false;
                     invalidate();
                     if (fire) {
-                        Sfx.ok();
                         performClick();
                     }
                     return true;
@@ -261,7 +260,7 @@ final class Widgets {
             }
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Ui.dp(getContext(), red ? 2.5f : 1.5f));
-            p.setColor(red ? Ui.YELLOW : 0xFFC98A00);
+            p.setColor(red ? 0xFFFFC21A : 0xFFC98A00);
             c.drawRoundRect(body, rad, rad, p);
             p.setStyle(Paint.Style.FILL);
             p.setTypeface(Typeface.DEFAULT_BOLD);

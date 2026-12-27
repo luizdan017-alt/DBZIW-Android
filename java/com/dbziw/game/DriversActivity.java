@@ -40,7 +40,6 @@ public class DriversActivity extends Activity {
         store = new GpuDrivers(getFilesDir());
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
-        Sfx.init(this);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(40, 30, 40, 24);

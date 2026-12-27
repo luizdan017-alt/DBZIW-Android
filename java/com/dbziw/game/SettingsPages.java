@@ -33,6 +33,8 @@ final class SettingsPages {
 
         void editControls();
 
+        void importMovies();
+
         void openLink(String url);
 
         void reload();
@@ -89,7 +91,6 @@ final class SettingsPages {
         View.OnClickListener next = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Sfx.nav();
                 idx[0] = (idx[0] + 1) % labels.length;
                 mid.setText(labels[idx[0]]);
                 cb.chosen(idx[0]);
@@ -98,7 +99,6 @@ final class SettingsPages {
         left.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Sfx.nav();
                 idx[0] = (idx[0] + labels.length - 1) % labels.length;
                 mid.setText(labels[idx[0]]);
                 cb.chosen(idx[0]);
@@ -245,9 +245,19 @@ final class SettingsPages {
         content.addView(info);
         boolRow("Mostrar o FPS no jogo", "Um contador de quadros por segundo no canto da tela.", "show_fps", false);
         storeSection(0);
-        sectionTitle("Vídeos (cenas) neste aparelho");
-        note("Hoje o port decodifica os vídeos do jogo por software (CPU).\nDecodificador MPEG-2 de hardware: " + hardwareDecoder("video/mpeg2")
-                + "\nDecodificador H.264 de hardware: " + hardwareDecoder("video/avc"));
+        sectionTitle("Vídeos (cenas)");
+        File[] fs = new File(context.getFilesDir(), "movies").listFiles();
+        int n = 0;
+        if (fs != null) for (File f : fs) if (f.getName().endsWith(".mp4")) n++;
+        note(n == 0 ? "Nenhum vídeo importado: as cenas são decodificadas por software (CPU)."
+                : n + " vídeo(s) em MP4: tocados pelo decodificador do aparelho.");
+        note("Decodificador H.264: " + hardwareDecoder("video/avc"));
+        actionRow("IMPORTAR VÍDEOS (movies.zip)", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.importMovies();
+            }
+        });
     }
 
     private static String hardwareDecoder(String mime) {
@@ -343,14 +353,13 @@ final class SettingsPages {
                         .setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface d, int w) {
-                                Sfx.ok();
                                 store.resetDefaults();
                                 host.reload();
                             }
                         }).show();
             }
         });
-        note("Versão 0.9  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
+        note("Versão 1.0  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
     }
 
     private void link(String title, String url, String what, boolean main) {
@@ -365,7 +374,6 @@ final class SettingsPages {
         View.OnClickListener open = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Sfx.nav();
                 host.openLink(go);
             }
         };

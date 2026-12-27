@@ -1,0 +1,26 @@
+name: Videos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  converter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Recusar repositorio publico (os videos sao do jogo)
+        if: ${{ !github.event.repository.private }}
+        run: exit 1
+      - uses: actions/checkout@v4
+      - name: Instalar o ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Baixar os SFD da release "videos"
+        run: |
+          mkdir -p sfd
+          gh release download videos -D sfd --pattern '*.SFD' --pattern '*.sfd'
+      - name: Converter
+        run: bash ci/convert_videos.sh sfd movies.zip
+      - name: Publicar movies.zip na mesma release
+        run: gh release upload videos movies.zip --clobber

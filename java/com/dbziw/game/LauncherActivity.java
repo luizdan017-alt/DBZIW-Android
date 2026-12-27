@@ -20,10 +20,16 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
 /** Launcher em retrato: arte no topo, logo, abas (JOGAR, VIDEO, CONTROLES, DRIVER, MAIS), botao dourado e o cartao do disco,
  *  com a capa e o disco girando. O jogo roda em outro processo. */
 public class LauncherActivity extends Activity implements SettingsPages.Host {
-    private static final int REQ_ISO = 2001;
+    private static final int REQ_ISO = 2001, REQ_MOVIES = 2002;
     private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "DRIVER", "MAIS", "SOBRE"};
 
     private SharedPreferences prefs;
@@ -46,7 +52,6 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Diag.install(this);
-        Sfx.init(this);
         prefs = getSharedPreferences("iw", MODE_MULTI_PROCESS);
         if (b != null) tab = b.getInt("tab", 0);
         getWindow().setStatusBarColor(0x00000000);
@@ -60,7 +65,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         col.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(col);
         col.addView(header(), new LinearLayout.LayoutParams(-1, -2));
-        col.addView(tabBar(), margins(-1, dp(58), 14, 10));
+        col.addView(tabBar(), margins(-1, -2, 11, 8));
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         col.addView(page, margins(-1, -2, 14, 12));
@@ -92,29 +97,27 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         return t;
     }
 
-    /** O banner inteiro, na largura da tela, se desfazendo no azul do ceu dele; o logo por cima da parte de baixo. */
+    /** O banner inteiro abaixo da barra de status, sem nada por cima dos personagens (so os ultimos pontos da borda de baixo
+     *  se desfazem no azul); o logo vem depois, fora da imagem. */
     private View header() {
-        FrameLayout box = new FrameLayout(this);
-        int w = getResources().getDisplayMetrics().widthPixels;
-        int h = w * 941 / 1672;   /* a proporcao do banner: ninguem e cortado */
-        int top = dp(26);         /* a barra de status fica sobre o azul, acima dos personagens */
-        box.addView(image("art_banner", ImageView.ScaleType.FIT_XY), margin(new FrameLayout.LayoutParams(-1, h), top));
-        View up = new View(this);
-        up.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Ui.BG, 0x00071634}));
-        box.addView(up, margin(new FrameLayout.LayoutParams(-1, dp(34)), top));
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        int status = id > 0 ? getResources().getDimensionPixelSize(id) : dp(26);
+        int h = getResources().getDisplayMetrics().widthPixels * 941 / 1672;   /* a proporcao do banner */
+        FrameLayout pic = new FrameLayout(this);
+        pic.addView(image("art_banner", ImageView.ScaleType.FIT_XY), new FrameLayout.LayoutParams(-1, h));
         View down = new View(this);
-        down.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00071634, 0xCC071634, Ui.BG}));
-        box.addView(down, margin(new FrameLayout.LayoutParams(-1, h * 2 / 5), top + h - h * 2 / 5 + 1));
-        box.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER),
-                margin(new FrameLayout.LayoutParams(dp(270), dp(116), Gravity.CENTER_HORIZONTAL), top + h - dp(40)));
-        box.setLayoutParams(new LinearLayout.LayoutParams(-1, top + h + dp(78)));
+        down.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00071634, Ui.BG}));
+        pic.addView(down, new FrameLayout.LayoutParams(-1, dp(12), Gravity.BOTTOM));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, h);
+        lp.topMargin = status;
+        box.addView(pic, lp);
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(230), dp(96));
+        ll.gravity = Gravity.CENTER_HORIZONTAL;
+        ll.topMargin = dp(4);
+        box.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
         return box;
-    }
-
-    private static FrameLayout.LayoutParams margin(FrameLayout.LayoutParams lp, int top) {
-        lp.topMargin = top;
-        if (lp.gravity == -1) lp.gravity = Gravity.TOP;
-        return lp;
     }
 
     /** Duas fileiras de tres abas: vermelhas com letras amarelas; a escolhida e mais viva e tem borda amarela. */
@@ -128,14 +131,13 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
                 bar.addView(row, new LinearLayout.LayoutParams(-1, dp(46)));
             }
             final int idx = i;
-            TextView t = label(TABS[i], 13, Ui.YELLOW, 0.04f);
+            TextView t = label(TABS[i], 13, 0xFFFFFFFF, 0.04f);
             t.setTypeface(Typeface.DEFAULT_BOLD);
             t.setSingleLine(true);
             t.setSoundEffectsEnabled(false);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    Sfx.nav();
                     if (idx != tab) showTab(idx);
                 }
             });
@@ -155,7 +157,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             android.graphics.drawable.GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     on ? new int[]{0xFFFF4A2C, 0xFFC4120E} : new int[]{0xFF97100F, 0xFF66070A});
             g.setCornerRadius(dp(13));
-            g.setStroke(dp(on ? 2 : 1), on ? Ui.YELLOW : 0xFF8A5A00);
+            g.setStroke(dp(on ? 2 : 1), on ? 0xFFFFC21A : 0xFF8A5A00);
             tabs[k].setBackground(g);
             tabs[k].setAlpha(on ? 1f : 0.9f);
         }
@@ -195,7 +197,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         LinearLayout card = card();
         FrameLayout art = new FrameLayout(this);
         int avail = getResources().getDisplayMetrics().widthPixels - dp(14) * 2 - dp(16) * 2;
-        int coverW = Math.min(avail * 62 / 100, dp(240)), coverH = coverW * 1435 / 1000;
+        int coverW = Math.min(avail * 62 / 100, dp(220)), coverH = coverW * 1435 / 1000;
         int discD = Math.min(avail * 64 / 100, dp(250));
         int span = Math.min(avail, coverW + discD * 55 / 100);
         disc = image("art_disc", ImageView.ScaleType.FIT_CENTER);
@@ -292,8 +294,13 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req != REQ_ISO || res != RESULT_OK || data == null || data.getData() == null) return;
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
+        if (req == REQ_MOVIES) {
+            unpackMovies(u);
+            return;
+        }
+        if (req != REQ_ISO) return;
         try {
             getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception e) {
@@ -341,9 +348,9 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     @Override
     public void clearShaderCache() {
         int n = 0;
-        java.io.File[] fs = new java.io.File(getFilesDir(), "shaders").listFiles();
+        File[] fs = new File(getFilesDir(), "shaders").listFiles();
         if (fs != null) {
-            for (java.io.File f : fs) {
+            for (File f : fs) {
                 if (f.getName().endsWith(".bin") && f.delete()) n++;
             }
         }
@@ -362,6 +369,56 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         } catch (Throwable t) {
             Toast.makeText(this, url, Toast.LENGTH_LONG).show();
         }
+    }
+
+    @Override
+    public void importMovies() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            startActivityForResult(i, REQ_MOVIES);
+        } catch (Throwable t) {
+            Diag.showError(this, "Abrir o seletor de arquivos", t);
+        }
+    }
+
+    /** Extrai os .mp4 do movies.zip para <dados>/movies (so o nome do arquivo: nada sai da pasta). */
+    private void unpackMovies(final Uri u) {
+        Toast.makeText(this, "Importando os vídeos... não feche o app.", Toast.LENGTH_LONG).show();
+        final File dir = new File(getFilesDir(), "movies");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String msg;
+                int n = 0;
+                try (ZipInputStream z = new ZipInputStream(getContentResolver().openInputStream(u))) {
+                    dir.mkdirs();
+                    byte[] buf = new byte[1 << 16];
+                    for (ZipEntry e = z.getNextEntry(); e != null; e = z.getNextEntry()) {
+                        String name = new File(e.getName()).getName();
+                        if (e.isDirectory() || !name.endsWith(".mp4")) continue;
+                        File part = new File(dir, name + ".part");
+                        try (FileOutputStream o = new FileOutputStream(part)) {
+                            for (int r = z.read(buf); r > 0; r = z.read(buf)) o.write(buf, 0, r);
+                        }
+                        if (!part.renameTo(new File(dir, name))) throw new IOException("não consegui gravar " + name);
+                        n++;
+                    }
+                    msg = n == 0 ? "Nenhum .mp4 nesse arquivo." : n + " vídeo(s) importado(s).";
+                } catch (Exception e) {
+                    msg = "Falha ao importar: " + e.getMessage();
+                }
+                final String text = msg;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(LauncherActivity.this, text, Toast.LENGTH_LONG).show();
+                        if (tab == SettingsPages.VIDEO) showTab(tab);
+                    }
+                });
+            }
+        }).start();
     }
 
     @Override

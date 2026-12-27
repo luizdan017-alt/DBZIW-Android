@@ -16,7 +16,6 @@ public class ControlsEditorActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Diag.install(this);
-        Sfx.init(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
         ImageView back = new ImageView(this);

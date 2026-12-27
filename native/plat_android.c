@@ -296,7 +296,7 @@ static int egl_context_init(void) {
     }
     eglBindAPI(EGL_OPENGL_ES_API);
     EGLint ca[] = {EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_RED_SIZE, 8,
-                   EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 16, EGL_NONE};
+                   EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 0, EGL_NONE};   /* a tela so recebe a imagem pronta: sem profundidade, menos trabalho para a GPU */
     EGLint n = 0;
     if (!eglChooseConfig(s_dpy, ca, &s_cfg, 1, &n) || !n) {
         rt_log("EGL: no suitable configuration");

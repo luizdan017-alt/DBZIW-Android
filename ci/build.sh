@@ -13,7 +13,7 @@ find_input() { local f; for f in "$ROOT/$1" "$ROOT/inputs/$1"; do [ -f "$f" ] &&
 VITA_REPO="https://github.com/arielxflores/DBZ-Infinite-World-Vita.git"
 VITA_COMMIT="679fb72a66a7245ff3d9ede841605bd969c85ad1"   # tag v1.1
 ELF_SHA1="809149383c0052f4968203d49dd1b65b5b887cd8"      # SLUS_218.42 (USA)
-VERSION_CODE=8; VERSION_NAME=0.9
+VERSION_CODE=9; VERSION_NAME=1.0
 JOBS="${JOBS:-$(nproc)}"
 
 echo "::group::Conferencia"
@@ -52,9 +52,10 @@ for f in vu1_native.c vu1_native_p1.c vu1_native_p2.c vu1_native_p3.c vu1_native
   sed 's/defined(__ARM_NEON)/(defined(__ARM_NEON) \&\& defined(__arm__))/g' "$GEN/$f" > "$GENA/$f"
 done
 python3 "$ROOT/tools/patch_gles.py" "$RT/gpu/gs_gles.c" "$ROOT/tools/shader_cache_block.inc"
+python3 "$ROOT/tools/patch_movie.py" "$RT/gpu/movie_gl.c"
 
 NAT="$ROOT/native"; OBJ="$W/obj"; mkdir -p "$OBJ"
-CFLAGS="-std=gnu11 -fPIC -fvisibility=hidden -fno-strict-aliasing -w -I$RT -I$GEN -I$RT/gsref -I$RT/gpu -DIW_GSREF -DIW_SP_RAW"
+CFLAGS="-std=gnu11 -fPIC -fvisibility=hidden -fno-strict-aliasing -w -I$RT -I$GEN -I$RT/gsref -I$RT/gpu -I$ROOT/native -DIW_GSREF -DIW_SP_RAW"
 
 step "Renderizadores OpenGL ES e Vulkan (backend duplo)"
 python3 "$ROOT/tools/extract_gs_glsl.py" "$RT/gpu/gs_gles.c" "$W/glsl" >/dev/null
@@ -89,7 +90,7 @@ $CC $CFLAGS -O1 -DIW_VK -c "$NAT/plat_android.c" -o "$OBJ/plat_android.o"
 step "Ligar libiw.so"
 LIB="$W/stage/lib/arm64-v8a"; mkdir -p "$LIB"
 WRAPS=""; for a in 002383a0 00203470 0011def8 0011dd40 0027b450 0013b760 001281a0; do WRAPS="$WRAPS -Wl,--wrap=F_$a"; done
-$CC -shared -fPIC -o "$LIB/libiw.so" "$OBJ"/*.o $WRAPS -Wl,-z,noexecstack -Wl,--build-id=none -s -llog -landroid -lEGL -lGLESv2 -lm -ldl
+$CC -shared -fPIC -o "$LIB/libiw.so" "$OBJ"/*.o $WRAPS -Wl,-z,noexecstack -Wl,--build-id=none -s -llog -landroid -lEGL -lGLESv2 -lmediandk -laaudio -lm -ldl
 
 step "Drivers Vulkan personalizados (libadrenotools)"
 VKD="$NAT/vkdrv"
