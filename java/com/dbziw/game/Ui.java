@@ -8,9 +8,10 @@ import android.view.View;
 
 /** Cores e pequenos auxiliares de interface. */
 final class Ui {
-    static final int ACCENT = 0xFFE0B45C, ACCENT_DARK = 0xFFB08640, AQUA = 0xFFE9CF8E;
-    static final int BG = 0xFF0E0C09, CARD = 0xFF19160F, LINE = 0xFF4A4232, GOLD_LIGHT = 0xFFF0DCAA, GOLD_DARK = 0xFFB08C4C;
-    static final int PANEL = 0xF219160F, TEXT = 0xFFF6EEDD, DIM = 0xB3FFFFFF, FAINT = 0x66FFFFFF;
+    static final int ACCENT = 0xFFFFD21E, ACCENT_DARK = 0xFFE89A00, AQUA = 0xFFFFE135;
+    static final int BG = 0xFF071634, CARD = 0xE60D2148, LINE = 0xFF2F5296, YELLOW = 0xFFFFE135,
+            RED_LIGHT = 0xFFE52A1E, RED_DARK = 0xFF98090B;
+    static final int PANEL = 0xF20D2148, TEXT = 0xFFFFFFFF, DIM = 0xB3FFFFFF, FAINT = 0x66FFFFFF;
     static final int GREEN = 0xFF6EE696, RED = 0xFFFF6B6B, AMBER = 0xFFFFC857;
 
     private Ui() {}

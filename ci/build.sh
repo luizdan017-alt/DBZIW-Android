@@ -13,7 +13,7 @@ find_input() { local f; for f in "$ROOT/$1" "$ROOT/inputs/$1"; do [ -f "$f" ] &&
 VITA_REPO="https://github.com/arielxflores/DBZ-Infinite-World-Vita.git"
 VITA_COMMIT="679fb72a66a7245ff3d9ede841605bd969c85ad1"   # tag v1.1
 ELF_SHA1="809149383c0052f4968203d49dd1b65b5b887cd8"      # SLUS_218.42 (USA)
-VERSION_CODE=7; VERSION_NAME=0.8
+VERSION_CODE=8; VERSION_NAME=0.9
 JOBS="${JOBS:-$(nproc)}"
 
 echo "::group::Conferencia"
@@ -25,8 +25,7 @@ TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 CC="$TC/aarch64-linux-android26-clang"; CXX="$CC++"
 [ -x "$CC" ] || die "NDK sem $CC"
 BT="$(ls -d "${ANDROID_HOME:?}"/build-tools/* | sort -V | tail -n 1)"
-# so plataformas finais (nada de -beta nem -ext)
-JAR="$(ls -d "$ANDROID_HOME"/platforms/android-* | grep -E '/android-[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1)/android.jar"
+JAR="$(ls -d "$ANDROID_HOME"/platforms/android-[0-9]* | sort -V | tail -n 1)/android.jar"
 echo "NDK $NDK | build-tools $BT | $JAR"
 
 step "Runtime do port (v1.1)"
@@ -103,9 +102,7 @@ drivers() {
     $CC -std=gnu11 -fPIC -O2 -w -I"$VKD/src/hook" -shared -Wl,-soname,lib$h.so -Wl,-z,global -o "$DRV/lib$h.so" "$VKD/src/hook/$h.c" -L"$DRV" -lhook_impl -llog -ldl -s || return 1
   done
   $CXX $CXXF -shared -Wl,-soname,libvkdrv.so -o "$DRV/libvkdrv.so" "$VKD/src/iw_vkdrv.cpp" "$VKD/src/driver.cpp" $LNS -landroid $LNKF || return 1
-  # sem pipe: com pipefail, "nm | grep -q" falha mesmo quando o simbolo existe (o grep fecha o pipe antes)
-  local syms; syms="$("$TC/llvm-nm" -D "$DRV/libvkdrv.so")" || return 1
-  case "$syms" in *" T iw_vkdrv_open"*) ;; *) echo "libvkdrv.so nao exporta iw_vkdrv_open"; return 1 ;; esac
+  "$TC/llvm-nm" -D "$DRV/libvkdrv.so" | grep -q " T iw_vkdrv_open"
 }
 # "if drivers" desliga o set -e dentro da funcao: por isso cada comando tem o seu "|| return 1"
 if drivers; then cp "$DRV"/*.so "$LIB"/; else echo "::warning::APK sem suporte a driver personalizado (a libadrenotools nao compilou)"; fi

@@ -177,6 +177,7 @@ final class Widgets {
 
         GlossyButton(Context c, boolean red) {
             super(c);
+            setSoundEffectsEnabled(false);   /* so o efeito do app: sem o clique do sistema junto */
             this.red = red;
             setClickable(true);
             setSoundEffectsEnabled(true);
@@ -251,7 +252,7 @@ final class Widgets {
             body.set(3f, 3f + dy, w - 3f, h - 3f + dy);
             float rad = Math.min(body.height() * 0.28f, Ui.dp(getContext(), 18));
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0, body.top, 0, body.bottom, red ? Ui.GOLD_LIGHT : 0xFF2A251A, red ? Ui.GOLD_DARK : 0xFF17140E, Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0, body.top, 0, body.bottom, red ? 0xFFFF3B25 : Ui.RED_LIGHT, red ? 0xFFB30D0D : Ui.RED_DARK, Shader.TileMode.CLAMP));
             c.drawRoundRect(body, rad, rad, p);
             p.setShader(null);
             if (down) {
@@ -259,8 +260,8 @@ final class Widgets {
                 c.drawRoundRect(body, rad, rad, p);
             }
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2f);
-            p.setColor(red ? 0xFFFFF0C4 : 0xFF6A5C40);
+            p.setStrokeWidth(Ui.dp(getContext(), red ? 2.5f : 1.5f));
+            p.setColor(red ? Ui.YELLOW : 0xFFC98A00);
             c.drawRoundRect(body, rad, rad, p);
             p.setStyle(Paint.Style.FILL);
             p.setTypeface(Typeface.DEFAULT_BOLD);
@@ -269,8 +270,10 @@ final class Widgets {
             p.setTextSize(size);
             float tw = p.measureText(label), max = body.width() * 0.9f;
             if (tw > max) p.setTextSize(size * max / tw);
-            p.setColor(red ? 0xFF1A1408 : Ui.TEXT);
+            p.setColor(Ui.YELLOW);
+            p.setShadowLayer(3f, 0f, 2f, 0xAA000000);
             c.drawText(label, body.centerX(), body.centerY() - (p.descent() + p.ascent()) / 2f, p);
+            p.clearShadowLayer();
         }
     }
 }

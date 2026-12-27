@@ -24,7 +24,7 @@ import android.widget.Toast;
  *  com a capa e o disco girando. O jogo roda em outro processo. */
 public class LauncherActivity extends Activity implements SettingsPages.Host {
     private static final int REQ_ISO = 2001;
-    private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "DRIVER", "MAIS"};
+    private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "DRIVER", "MAIS", "SOBRE"};
 
     private SharedPreferences prefs;
     private ScrollView scroll;
@@ -49,7 +49,8 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         Sfx.init(this);
         prefs = getSharedPreferences("iw", MODE_MULTI_PROCESS);
         if (b != null) tab = b.getInt("tab", 0);
-        getWindow().setStatusBarColor(Ui.BG);
+        getWindow().setStatusBarColor(0x00000000);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         getWindow().setNavigationBarColor(Ui.BG);
 
         scroll = new ScrollView(this);
@@ -91,33 +92,46 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         return t;
     }
 
-    /** Arte que se desfaz no fundo, com o logo por cima e o subtitulo. */
+    /** O banner inteiro, na largura da tela, se desfazendo no azul do ceu dele; o logo por cima da parte de baixo. */
     private View header() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        FrameLayout hero = new FrameLayout(this);
-        hero.addView(image("ic_fg", ImageView.ScaleType.CENTER_CROP), new FrameLayout.LayoutParams(-1, -1));
-        View fade = new View(this);
-        fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00000000, 0x22000000, Ui.BG}));
-        hero.addView(fade, new FrameLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(270), dp(120), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        hero.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), lp);
-        int h = Math.min(getResources().getDisplayMetrics().widthPixels * 3 / 4, dp(330));
-        box.addView(hero, new LinearLayout.LayoutParams(-1, h));
-        box.addView(label("PORT NATIVO PARA ANDROID", 12, 0xFFB9A57A, 0.3f), margins(-1, -2, 0, 6));
+        FrameLayout box = new FrameLayout(this);
+        int w = getResources().getDisplayMetrics().widthPixels;
+        int h = w * 941 / 1672;   /* a proporcao do banner: ninguem e cortado */
+        int top = dp(26);         /* a barra de status fica sobre o azul, acima dos personagens */
+        box.addView(image("art_banner", ImageView.ScaleType.FIT_XY), margin(new FrameLayout.LayoutParams(-1, h), top));
+        View up = new View(this);
+        up.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Ui.BG, 0x00071634}));
+        box.addView(up, margin(new FrameLayout.LayoutParams(-1, dp(34)), top));
+        View down = new View(this);
+        down.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00071634, 0xCC071634, Ui.BG}));
+        box.addView(down, margin(new FrameLayout.LayoutParams(-1, h * 2 / 5), top + h - h * 2 / 5 + 1));
+        box.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER),
+                margin(new FrameLayout.LayoutParams(dp(270), dp(116), Gravity.CENTER_HORIZONTAL), top + h - dp(40)));
+        box.setLayoutParams(new LinearLayout.LayoutParams(-1, top + h + dp(78)));
         return box;
     }
 
+    private static FrameLayout.LayoutParams margin(FrameLayout.LayoutParams lp, int top) {
+        lp.topMargin = top;
+        if (lp.gravity == -1) lp.gravity = Gravity.TOP;
+        return lp;
+    }
+
+    /** Duas fileiras de tres abas: vermelhas com letras amarelas; a escolhida e mais viva e tem borda amarela. */
     private View tabBar() {
         LinearLayout bar = new LinearLayout(this);
-        bar.setBackground(Ui.rounded(Ui.CARD, dp(18), Ui.LINE, dp(1)));
-        bar.setPadding(dp(3), dp(3), dp(3), dp(3));
+        bar.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout row = null;
         for (int i = 0; i < TABS.length; i++) {
+            if (i % 3 == 0) {
+                row = new LinearLayout(this);
+                bar.addView(row, new LinearLayout.LayoutParams(-1, dp(46)));
+            }
             final int idx = i;
-            TextView t = label(TABS[i], 13, Ui.TEXT, 0f);
-            t.setTypeface(Typeface.SERIF, Typeface.BOLD);
+            TextView t = label(TABS[i], 13, Ui.YELLOW, 0.04f);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
             t.setSingleLine(true);
-            t.setClickable(true);
+            t.setSoundEffectsEnabled(false);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -127,8 +141,9 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             });
             Ui.pressable(t);
             tabs[i] = t;
-            /* CONTROLES e a palavra mais comprida: fica com mais espaco */
-            bar.addView(t, new LinearLayout.LayoutParams(0, -1, i == 2 ? 1.45f : 1f));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
+            lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            row.addView(t, lp);
         }
         return bar;
     }
@@ -137,8 +152,12 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         tab = i;
         for (int k = 0; k < tabs.length; k++) {
             boolean on = k == i;
-            tabs[k].setTextColor(on ? 0xFF1A1408 : Ui.TEXT);
-            tabs[k].setBackground(on ? Ui.vertical(Ui.GOLD_LIGHT, Ui.GOLD_DARK, dp(15)) : null);
+            android.graphics.drawable.GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    on ? new int[]{0xFFFF4A2C, 0xFFC4120E} : new int[]{0xFF97100F, 0xFF66070A});
+            g.setCornerRadius(dp(13));
+            g.setStroke(dp(on ? 2 : 1), on ? Ui.YELLOW : 0xFF8A5A00);
+            tabs[k].setBackground(g);
+            tabs[k].setAlpha(on ? 1f : 0.9f);
         }
         page.removeAllViews();
         playBtn = null;
@@ -151,7 +170,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             page.addView(card, margins(-1, -2, 0, 0));
         }
         View end = new View(this);
-        page.addView(end, new LinearLayout.LayoutParams(-1, dp(20)));
+        page.addView(end, new LinearLayout.LayoutParams(-1, dp(24)));
     }
 
     private LinearLayout card() {
@@ -175,15 +194,17 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
 
         LinearLayout card = card();
         FrameLayout art = new FrameLayout(this);
-        int coverW = dp(132), coverH = dp(180), discD = dp(122);
+        int avail = getResources().getDisplayMetrics().widthPixels - dp(14) * 2 - dp(16) * 2;
+        int coverW = Math.min(avail * 62 / 100, dp(240)), coverH = coverW * 1435 / 1000;
+        int discD = Math.min(avail * 64 / 100, dp(250));
+        int span = Math.min(avail, coverW + discD * 55 / 100);
         disc = image("art_disc", ImageView.ScaleType.FIT_CENTER);
-        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(discD, discD, Gravity.CENTER);
-        dlp.leftMargin = dp(110);   /* metade do disco fica atras da capa */
-        art.addView(disc, dlp);
-        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(coverW, coverH, Gravity.CENTER);
-        clp.rightMargin = dp(50);
-        art.addView(image("art_cover", ImageView.ScaleType.FIT_CENTER), clp);
-        card.addView(art, new LinearLayout.LayoutParams(-1, dp(190)));
+        art.addView(disc, new FrameLayout.LayoutParams(discD, discD, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+        art.addView(image("art_cover", ImageView.ScaleType.FIT_CENTER),
+                new FrameLayout.LayoutParams(coverW, coverH, Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(span, coverH);
+        alp.gravity = Gravity.CENTER_HORIZONTAL;
+        card.addView(art, alp);
         card.addView(label("DISCO DO JOGO", 13, Ui.ACCENT, 0.2f), margins(-1, -2, 0, 10));
         statusView = label("", 14, Ui.TEXT, 0f);
         card.addView(statusView, margins(-1, -2, 0, 6));
@@ -327,6 +348,20 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             }
         }
         Toast.makeText(this, n + " shader(s) removido(s). Serão preparados de novo no próximo jogo.", Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void editControls() {
+        startActivity(new Intent(this, ControlsEditorActivity.class));
+    }
+
+    @Override
+    public void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Throwable t) {
+            Toast.makeText(this, url, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override

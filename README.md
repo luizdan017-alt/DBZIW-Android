@@ -13,7 +13,7 @@ Este repositório **não contém nem distribui** a ISO, o executável, o código
 | Parte | Situação |
 |---|---|
 | Build no GitHub Actions | simulado em computador, **ainda não executado no GitHub** |
-| Launcher novo (retrato, abas, sons) | compila; **ainda não foi visto em um aparelho** |
+| Launcher (banner, abas, editor de controles) | compila; ainda não validado no aparelho |
 | Renderizador OpenGL ES | padrão |
 | Renderizador Vulkan | experimental: testado só em computador, **ainda não no aparelho** |
 | Drivers de GPU (Turnip) | testados só em computador |

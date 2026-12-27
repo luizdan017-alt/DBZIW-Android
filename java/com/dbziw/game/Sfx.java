@@ -34,6 +34,6 @@ final class Sfx {
     }
 
     private static void play(int id) {
-        if (pool != null && id != 0) pool.play(id, 1f, 1f, 1, 0, 1f);
+        if (pool != null && id != 0) pool.play(id, 0.8f, 0.8f, 1, 0, 1f);
     }
 }

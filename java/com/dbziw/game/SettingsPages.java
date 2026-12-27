@@ -5,6 +5,9 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.graphics.Paint;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
@@ -15,7 +18,7 @@ import android.widget.TextView;
 /** As opcoes das abas VIDEO, CONTROLES, DRIVER e MAIS do launcher. As opcoes do jogo (Exibicao, Extras, Jogador 1/2) sao as
  *  mesmas da tela "segure SELECT" e vao para settings.txt. */
 final class SettingsPages {
-    static final int VIDEO = 1, CONTROLS = 2, DRIVER = 3, MORE = 4;
+    static final int VIDEO = 1, CONTROLS = 2, DRIVER = 3, MORE = 4, ABOUT = 5;
 
     interface Host {
         void showLog();
@@ -27,6 +30,10 @@ final class SettingsPages {
         void openVulkanTest();
 
         void openDrivers();
+
+        void editControls();
+
+        void openLink(String url);
 
         void reload();
     }
@@ -68,7 +75,7 @@ final class SettingsPages {
         final int[] idx = {cur};
         LinearLayout box = new LinearLayout(c);
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(Ui.rounded(0x55000000, Ui.dp(c, 22), Ui.LINE, Ui.dp(c, 1)));
+        box.setBackground(Ui.vertical(Ui.RED_LIGHT, Ui.RED_DARK, Ui.dp(c, 22)));
         final TextView left = text("‹", 22, Ui.AQUA, true);
         final TextView mid = text(labels[cur], 14, Ui.TEXT, true);
         final TextView rightArrow = text("›", 22, Ui.AQUA, true);
@@ -99,6 +106,7 @@ final class SettingsPages {
         });
         rightArrow.setOnClickListener(next);
         mid.setOnClickListener(next);
+        for (View v : new View[]{left, mid, rightArrow}) v.setSoundEffectsEnabled(false);
         box.addView(left);
         box.addView(mid, new LinearLayout.LayoutParams(0, -2, 1f));
         box.addView(rightArrow);
@@ -237,10 +245,32 @@ final class SettingsPages {
         content.addView(info);
         boolRow("Mostrar o FPS no jogo", "Um contador de quadros por segundo no canto da tela.", "show_fps", false);
         storeSection(0);
+        sectionTitle("Vídeos (cenas) neste aparelho");
+        note("Hoje o port decodifica os vídeos do jogo por software (CPU).\nDecodificador MPEG-2 de hardware: " + hardwareDecoder("video/mpeg2")
+                + "\nDecodificador H.264 de hardware: " + hardwareDecoder("video/avc"));
+    }
+
+    private static String hardwareDecoder(String mime) {
+        for (MediaCodecInfo i : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos()) {
+            if (i.isEncoder()) continue;
+            String n = i.getName();
+            if (n.startsWith("OMX.google.") || n.startsWith("c2.android.")) continue;   /* os de software do Android */
+            for (String t : i.getSupportedTypes()) {
+                if (t.equalsIgnoreCase(mime)) return n;
+            }
+        }
+        return "nenhum";
     }
 
     private void controls() {
         sectionTitle("Controles na tela");
+        actionRow("EDITAR OS CONTROLES", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.editControls();
+            }
+        });
+        note("Arraste cada botão para onde quiser e ajuste tamanho, transparência e quais aparecem.");
         sliderRow("Transparência geral dos controles", "pad_opacity", 10, 100, 55, "%");
         sliderRow("Tamanho geral dos controles", "pad_size", 60, 160, 100, "%");
         boolRow("Vibração ao tocar", "Uma vibração curta quando um botão é pressionado.", "haptics", true);
@@ -253,7 +283,6 @@ final class SettingsPages {
                 host.resetPad();
             }
         });
-        note("Para escolher quais botões aparecem e ajustar cada um: dentro do jogo, toque em MENU e em \"Editar os controles\".");
         storeSection(2);
         storeSection(3);
     }
@@ -321,7 +350,43 @@ final class SettingsPages {
                         }).show();
             }
         });
-        note("Versão 0.8  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
+        note("Versão 0.9  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
+    }
+
+    private void link(String title, String url, String what, boolean main) {
+        TextView t = text(title, main ? 17 : 14, Ui.YELLOW, true);
+        t.setPadding(0, (int) Ui.dp(context, 12), 0, 0);
+        content.addView(t);
+        content.addView(text(what, 12, Ui.TEXT, false));
+        TextView u = text(url.replace("https://", ""), 12, Ui.DIM, false);
+        u.setPaintFlags(u.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        content.addView(u);
+        final String go = url;
+        View.OnClickListener open = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Sfx.nav();
+                host.openLink(go);
+            }
+        };
+        t.setSoundEffectsEnabled(false);
+        u.setSoundEffectsEnabled(false);
+        t.setOnClickListener(open);
+        u.setOnClickListener(open);
+    }
+
+    private void about() {
+        sectionTitle("Desenvolvedora do jogo");
+        content.addView(text("Dimps", 20, Ui.YELLOW, true));
+        note("Dragon Ball Z: Infinite World, publicado pela Atari.");
+        sectionTitle("Projeto principal do port");
+        link("arielxflores / DBZ-Infinite-World-Vita", "https://github.com/arielxflores/DBZ-Infinite-World-Vita",
+                "A base deste port: recompilador e runtime (AGPL-3.0).", true);
+        sectionTitle("Outros repositórios");
+        link("z3xox / Tenkaichi3Decomp", "https://github.com/z3xox/Tenkaichi3Decomp", "Apoio do projeto principal.", false);
+        link("Rage-lab / Dragonball-Z-Infinite-World-Decomp", "https://github.com/Rage-lab/Dragonball-Z-Infinite-World-Decomp", "Nomes de funções usados pelo projeto principal.", false);
+        link("dfdx047 / Tenkaichi3DecompAndroid", "https://github.com/dfdx047/Tenkaichi3DecompAndroid", "Referência para Vulkan, drivers e controles.", false);
+        link("bylaws / libadrenotools", "https://github.com/bylaws/libadrenotools", "Carregamento de drivers Vulkan.", false);
     }
 
     void build(int page, LinearLayout into) {
@@ -330,5 +395,6 @@ final class SettingsPages {
         else if (page == CONTROLS) controls();
         else if (page == DRIVER) driver();
         else if (page == MORE) more();
+        else if (page == ABOUT) about();
     }
 }
