@@ -1,26 +1,27 @@
 package com.dbziw.game;
 
-import java.io.File;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Paint;
-import android.media.MediaCodecInfo;
-import android.media.MediaCodecList;
 import android.graphics.Typeface;
 import android.os.Build;
-import android.widget.ImageView;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
-/** As opcoes das abas VIDEO, CONTROLES, DRIVER e MAIS do launcher. As opcoes do jogo (Exibicao, Extras, Jogador 1/2) sao as
- *  mesmas da tela "segure SELECT" e vao para settings.txt. */
+import java.io.File;
+
+/** As paginas VIDEO, CONTROLES, EXTRAS e SOBRE: cartoes por assunto; chave para o que liga e desliga, lista para escolhas.
+ *  As opcoes do jogo (as mesmas da tela "segure SELECT") vao para settings.txt. */
 final class SettingsPages {
-    static final int PLAY = 0, VIDEO = 1, CONTROLS = 2, ABOUT = 3;
+    static final int PLAY = 0, VIDEO = 1, CONTROLS = 2, EXTRAS = 3, ABOUT = 4;
 
     interface Host {
         void showLog();
@@ -33,11 +34,11 @@ final class SettingsPages {
 
         void openDrivers();
 
+        void reload();
+
         void editControls();
 
         void openLink(String url);
-
-        void reload();
     }
 
     private interface Choice {
@@ -48,7 +49,7 @@ final class SettingsPages {
     private final SharedPreferences prefs;
     private final SettingsStore store;
     private final Host host;
-    private LinearLayout content;
+    private LinearLayout page, body;
 
     SettingsPages(Context c, SharedPreferences prefs, SettingsStore store, Host host) {
         this.context = c;
@@ -57,13 +58,12 @@ final class SettingsPages {
         this.host = host;
     }
 
-    private Context getContext() {
-        return context;
+    private int dp(float v) {
+        return Math.round(Ui.dp(context, v));
     }
 
-    /* ---------------------------------------------------------------- pecas */
     private TextView text(String s, float sp, int color, boolean bold) {
-        TextView t = new TextView(getContext());
+        TextView t = new TextView(context);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
@@ -71,104 +71,156 @@ final class SettingsPages {
         return t;
     }
 
-    /** Seletor com setas: toque nas setas (ou no nome) para passar para a proxima opcao. */
-    private View stepper(final String[] labels, int cur, final Choice cb) {
-        Context c = getContext();
-        final int[] idx = {cur};
-        LinearLayout box = new LinearLayout(c);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(Ui.rounded(0x66040C22, Ui.dp(c, 8), 0xFF2F5296, Ui.dp(c, 1)));
-        final TextView left = text("◀", 14, 0xFFFFC21A, true);
-        final TextView mid = text(labels[cur], 14, Ui.TEXT, true);
-        final TextView rightArrow = text("▶", 14, 0xFFFFC21A, true);
-        mid.setGravity(Gravity.CENTER);
-        mid.setSingleLine(true);
-        left.setGravity(Gravity.CENTER);
-        rightArrow.setGravity(Gravity.CENTER);
-        int pad = (int) Ui.dp(c, 12);
-        left.setPadding(pad, (int) Ui.dp(c, 8), pad, (int) Ui.dp(c, 8));
-        rightArrow.setPadding(pad, (int) Ui.dp(c, 8), pad, (int) Ui.dp(c, 8));
-        View.OnClickListener next = new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                idx[0] = (idx[0] + 1) % labels.length;
-                mid.setText(labels[idx[0]]);
-                cb.chosen(idx[0]);
-            }
-        };
-        left.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                idx[0] = (idx[0] + labels.length - 1) % labels.length;
-                mid.setText(labels[idx[0]]);
-                cb.chosen(idx[0]);
-            }
-        });
-        rightArrow.setOnClickListener(next);
-        mid.setOnClickListener(next);
-        for (View v : new View[]{left, mid, rightArrow}) v.setSoundEffectsEnabled(false);
-        box.addView(left);
-        box.addView(mid, new LinearLayout.LayoutParams(0, -2, 1f));
-        box.addView(rightArrow);
-        return box;
+    /* ---------------------------------------------------------------- pecas */
+
+    /** Um cartao com titulo (barra vermelha ao lado). Se "open" for falso, comeca fechado e o titulo abre e fecha. */
+    private void card(String title, final boolean collapsible) {
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.rounded(0xE60C1C42, dp(14), 0xFF23427F, dp(1)));
+        card.setPadding(dp(14), dp(4), dp(14), dp(6));
+        LinearLayout head = new LinearLayout(context);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setMinimumHeight(dp(44));
+        View mark = new View(context);
+        mark.setBackground(Ui.rounded(0xFFE0261B, dp(2), 0, 0));
+        head.addView(mark, new LinearLayout.LayoutParams(dp(4), dp(18)));
+        TextView t = text(title.toUpperCase(), 13, 0xFFFFFFFF, true);
+        t.setLetterSpacing(0.08f);
+        t.setPadding(dp(10), 0, 0, 0);
+        head.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        card.addView(head);
+        final LinearLayout inner = new LinearLayout(context);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        card.addView(inner);
+        if (collapsible) {
+            final TextView chevron = text("▼", 12, 0xFFFFC21A, true);
+            head.addView(chevron);
+            inner.setVisibility(View.GONE);
+            head.setSoundEffectsEnabled(false);
+            head.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean show = inner.getVisibility() != View.VISIBLE;
+                    inner.setVisibility(show ? View.VISIBLE : View.GONE);
+                    chevron.setText(show ? "▲" : "▼");
+                }
+            });
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(12);
+        page.addView(card, lp);
+        body = inner;
     }
 
     private void divider() {
-        View v = new View(getContext());
-        v.setBackgroundColor(0x33FFFFFF);
-        content.addView(v, new LinearLayout.LayoutParams(-1, 1));
+        if (body.getChildCount() == 0) return;
+        View v = new View(context);
+        v.setBackgroundColor(0x1FFFFFFF);
+        body.addView(v, new LinearLayout.LayoutParams(-1, 1));
     }
 
-    private void sectionTitle(String s) {
-        TextView t = text(s.toUpperCase(), 12, Ui.AMBER, true);
-        t.setPadding(0, (int) Ui.dp(getContext(), 8), 0, (int) Ui.dp(getContext(), 4));
-        content.addView(t);
-    }
-
-    private void row(String rowTitle, String help, View control) {
-        Context c = getContext();
-        LinearLayout r = new LinearLayout(c);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(0, (int) Ui.dp(c, 9), 0, (int) Ui.dp(c, 9));
-        LinearLayout left = new LinearLayout(c);
-        left.setOrientation(LinearLayout.VERTICAL);
-        left.addView(text(rowTitle, 15, Ui.TEXT, true));
+    private LinearLayout texts(String title, String help) {
+        LinearLayout col = new LinearLayout(context);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(text(title, 15, 0xFFFFFFFF, false));
         if (help != null) {
-            TextView h = text(help, 11.5f, Ui.DIM, false);
-            h.setPadding(0, (int) Ui.dp(c, 2), 0, 0);
-            left.addView(h);
+            TextView h = text(help, 12, 0xFF9FB2DD, false);
+            h.setPadding(0, dp(3), 0, 0);
+            col.addView(h);
         }
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
-        lp.rightMargin = (int) Ui.dp(c, 16);
-        r.addView(left, lp);
-        r.addView(control, new LinearLayout.LayoutParams((int) Ui.dp(c, 148), -2));
-        content.addView(r);
+        return col;
+    }
+
+    private LinearLayout row(String title, String help) {
         divider();
+        LinearLayout r = new LinearLayout(context);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(dp(52));
+        r.setPadding(0, dp(9), 0, dp(9));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+        lp.rightMargin = dp(12);
+        r.addView(texts(title, help), lp);
+        body.addView(r);
+        return r;
     }
 
-    private void boolRow(String rowTitle, String help, final String key, boolean def) {
-        boolean cur = prefs.getBoolean(key, def);
-        row(rowTitle, help, stepper(new String[]{"Desligado", "Ligado"}, cur ? 1 : 0, new Choice() {
+    private void toggle(String title, String help, boolean on, final Choice cb) {
+        LinearLayout r = row(title, help);
+        final Switch s = new Switch(context);
+        int[][] st = {{android.R.attr.state_checked}, {}};
+        s.setThumbTintList(new ColorStateList(st, new int[]{0xFFFFFFFF, 0xFFB8C4E0}));
+        s.setTrackTintList(new ColorStateList(st, new int[]{0xFFE0261B, 0xFF4A5C8C}));
+        s.setChecked(on);
+        s.setSoundEffectsEnabled(false);
+        s.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             @Override
-            public void chosen(int idx) {
-                prefs.edit().putBoolean(key, idx == 1).commit();
+            public void onCheckedChanged(android.widget.CompoundButton b, boolean v) {
+                cb.chosen(v ? 1 : 0);
             }
-        }));
+        });
+        r.addView(s);
+        r.setSoundEffectsEnabled(false);
+        r.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                s.toggle();
+            }
+        });
     }
 
-    private void sliderRow(String rowTitle, final String key, final int min, final int max, int def, final String unit) {
-        Context c = getContext();
-        LinearLayout r = new LinearLayout(c);
+    private void prefToggle(String title, String help, final String key, boolean def) {
+        toggle(title, help, prefs.getBoolean(key, def), new Choice() {
+            @Override
+            public void chosen(int v) {
+                prefs.edit().putBoolean(key, v == 1).commit();
+            }
+        });
+    }
+
+    /** O valor atual numa caixa; o toque abre a lista de opcoes. */
+    private void select(final String title, String help, final String[] labels, int cur, final Choice cb) {
+        LinearLayout r = row(title, help);
+        final int[] at = {cur};
+        final TextView value = text(labels[cur] + "  ▾", 13, 0xFFFFFFFF, true);
+        value.setGravity(Gravity.CENTER);
+        value.setPadding(dp(10), dp(8), dp(10), dp(8));
+        value.setMaxWidth(dp(150));
+        value.setBackground(Ui.rounded(0xFF132A5E, dp(8), 0xFF3A62B0, dp(1)));
+        r.addView(value);
+        r.setSoundEffectsEnabled(false);
+        r.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle(title)
+                        .setSingleChoiceItems(labels, at[0], new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int which) {
+                                at[0] = which;
+                                value.setText(labels[which] + "  ▾");
+                                cb.chosen(which);
+                                d.dismiss();
+                            }
+                        }).setNegativeButton("Cancelar", null).show();
+            }
+        });
+    }
+
+    private void slider(String title, final String key, final int min, final int max, int def, final String unit) {
+        divider();
+        LinearLayout r = new LinearLayout(context);
         r.setOrientation(LinearLayout.VERTICAL);
-        r.setPadding(0, (int) Ui.dp(c, 9), 0, (int) Ui.dp(c, 9));
-        LinearLayout top = new LinearLayout(c);
-        top.addView(text(rowTitle, 15, Ui.TEXT, true), new LinearLayout.LayoutParams(0, -2, 1f));
-        final TextView val = text(prefs.getInt(key, def) + unit, 14, Ui.AQUA, true);
+        r.setPadding(0, dp(9), 0, dp(9));
+        LinearLayout top = new LinearLayout(context);
+        top.addView(text(title, 15, 0xFFFFFFFF, false), new LinearLayout.LayoutParams(0, -2, 1f));
+        final TextView val = text(prefs.getInt(key, def) + unit, 14, 0xFFFFC21A, true);
         top.addView(val);
         r.addView(top);
-        SeekBar sb = new SeekBar(c);
+        SeekBar sb = new SeekBar(context);
         sb.setMax(max - min);
         sb.setProgress(prefs.getInt(key, def) - min);
+        sb.setProgressTintList(ColorStateList.valueOf(0xFFE0261B));
+        sb.setThumbTintList(ColorStateList.valueOf(0xFFFFC21A));
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar s, int p, boolean user) {
@@ -185,156 +237,107 @@ final class SettingsPages {
                 prefs.edit().putInt(key, s.getProgress() + min).commit();
             }
         });
-        r.addView(sb);
-        content.addView(r);
-        divider();
+        r.addView(sb, new LinearLayout.LayoutParams(-1, dp(34)));
+        body.addView(r);
     }
 
-    private void actionRow(String label, View.OnClickListener l) {
-        Context c = getContext();
-        Widgets.GlossyButton b = new Widgets.GlossyButton(c, false);
+    private void action(String label, View.OnClickListener l) {
+        Widgets.GlossyButton b = new Widgets.GlossyButton(context, false);
         b.setLabel(label);
         b.setTextFraction(0.34f);
         b.setOnClickListener(l);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, (int) Ui.dp(c, 54));
-        lp.topMargin = (int) Ui.dp(c, 8);
-        content.addView(b, lp);
-    }
-
-    /* ---------------------------------------------------------------- abas */
-    private void storeSection(int i) {
-        SettingsStore.Section s = store.sections[i];
-        sectionTitle(s.title);
-        for (final SettingsStore.Item it : s.items) {
-            row(it.title, it.help, stepper(it.labels, store.index(it), new Choice() {
-                @Override
-                public void chosen(int idx) {
-                    store.set(it, idx);
-                }
-            }));
-        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(50));
+        lp.topMargin = dp(6);
+        lp.bottomMargin = dp(2);
+        body.addView(b, lp);
     }
 
     private void note(String s) {
-        TextView t = text(s, 11.5f, Ui.DIM, false);
-        t.setPadding(0, (int) Ui.dp(context, 10), 0, (int) Ui.dp(context, 4));
-        content.addView(t);
+        TextView t = text(s, 12.5f, 0xFF9FB2DD, false);
+        t.setPadding(0, dp(4), 0, dp(8));
+        t.setLineSpacing(0, 1.15f);
+        body.addView(t);
     }
 
-    private void video() {
-        sectionTitle("Resolução");
-        int oi = Quality.outIndex(prefs.getInt("out_size", 0));
-        int si = Quality.scaleIndex(prefs.getInt("res_pct", 100));
-        final TextView info = text(Quality.describe(oi, Quality.SCALES[si]), 11.5f, Ui.AQUA, false);
-        row("Tamanho da imagem", "Maior = mais nítido e mais pesado. 960×544 é o padrão. Vale na próxima vez que o jogo iniciar.",
-                stepper(Quality.OUT_LABELS, oi, new Choice() {
+    /** Uma secao do settings.txt: o que so tem Ligado/Desligado vira chave. */
+    private void storeRows(int section) {
+        for (final SettingsStore.Item it : store.sections[section].items) {
+            final boolean two = it.labels.length == 2 && (it.labels[0].equals("Ligado") || it.labels[1].equals("Ligado"));
+            if (two) {
+                final int onIndex = it.labels[0].equals("Ligado") ? 0 : 1;
+                toggle(it.title, it.help, store.index(it) == onIndex, new Choice() {
+                    @Override
+                    public void chosen(int v) {
+                        store.set(it, v == 1 ? onIndex : 1 - onIndex);
+                    }
+                });
+            } else {
+                select(it.title, it.help, it.labels, store.index(it), new Choice() {
                     @Override
                     public void chosen(int idx) {
-                        prefs.edit().putInt("out_size", idx).commit();
-                        info.setText(Quality.describe(idx, prefs.getInt("res_pct", 100)));
+                        store.set(it, idx);
                     }
-                }));
-        row("Escala de resolução", "Acima de 100%: bordas mais lisas e mais pesado. Abaixo: mais leve. Vale na próxima vez que o jogo iniciar.",
-                stepper(Quality.scaleLabels(), si, new Choice() {
-                    @Override
-                    public void chosen(int idx) {
-                        prefs.edit().putInt("res_pct", Quality.SCALES[idx]).commit();
-                        info.setText(Quality.describe(prefs.getInt("out_size", 0), Quality.SCALES[idx]));
-                    }
-                }));
-        content.addView(info);
-        boolRow("Mostrar o FPS no jogo", "Um contador de quadros por segundo no canto da tela.", "show_fps", false);
-        storeSection(0);
-        sectionTitle("Vídeos (cenas)");
-        note("Os vídeos do jogo são MPEG-2 e este port os decodifica por software (CPU).");
-        note("Decodificador H.264: " + hardwareDecoder("video/avc"));
-    }
-
-    private static String hardwareDecoder(String mime) {
-        for (MediaCodecInfo i : new MediaCodecList(MediaCodecList.ALL_CODECS).getCodecInfos()) {
-            if (i.isEncoder()) continue;
-            String n = i.getName();
-            if (n.startsWith("OMX.google.") || n.startsWith("c2.android.")) continue;   /* os de software do Android */
-            for (String t : i.getSupportedTypes()) {
-                if (t.equalsIgnoreCase(mime)) return n;
+                });
             }
         }
-        return "nenhum";
     }
 
-    private void controls() {
-        content.addView(new Art.Controller(context), new LinearLayout.LayoutParams(-1, (int) Ui.dp(context, 130)));
-        sectionTitle("Controles na tela");
-        actionRow("EDITAR OS CONTROLES", new View.OnClickListener() {
+    /* ---------------------------------------------------------------- paginas */
+    private void video() {
+        card("Imagem", false);
+        int oi = Quality.outIndex(prefs.getInt("out_size", 0));
+        int si = Quality.scaleIndex(prefs.getInt("res_pct", 100));
+        final TextView[] info = new TextView[1];
+        select("Tamanho da imagem", "Maior = mais nítido e mais pesado.", Quality.OUT_LABELS, oi, new Choice() {
             @Override
-            public void onClick(View v) {
-                host.editControls();
+            public void chosen(int idx) {
+                prefs.edit().putInt("out_size", idx).commit();
+                info[0].setText(Quality.describe(idx, prefs.getInt("res_pct", 100)));
             }
         });
-        note("Arraste cada botão para onde quiser e ajuste tamanho, transparência e quais aparecem.");
-        sliderRow("Transparência geral dos controles", "pad_opacity", 10, 100, 55, "%");
-        sliderRow("Tamanho geral dos controles", "pad_size", 60, 160, 100, "%");
-        boolRow("Vibração ao tocar", "Uma vibração curta quando um botão é pressionado.", "haptics", true);
-        boolRow("Analógico flutuante", "O analógico aparece onde o dedo toca, dentro da zona dele.", "stick_float", false);
-        boolRow("Esconder com um controle físico", "Ao usar um controle Bluetooth ou USB, os botões da tela somem.", "auto_hide", true);
-        boolRow("Pausar ao abrir o menu do jogo", "O jogo fica parado enquanto o menu está aberto.", "pause_on_menu", true);
-        actionRow("RESTAURAR OS CONTROLES", new View.OnClickListener() {
+        select("Escala de resolução", "Acima de 100%: bordas mais lisas. Abaixo: mais leve.", Quality.scaleLabels(), si, new Choice() {
             @Override
-            public void onClick(View v) {
-                host.resetPad();
+            public void chosen(int idx) {
+                prefs.edit().putInt("res_pct", Quality.SCALES[idx]).commit();
+                info[0].setText(Quality.describe(prefs.getInt("out_size", 0), Quality.SCALES[idx]));
             }
         });
-        storeSection(2);
-        storeSection(3);
-    }
+        info[0] = text(Quality.describe(oi, Quality.SCALES[si]), 12, 0xFFFFC21A, false);
+        info[0].setPadding(0, 0, 0, dp(8));
+        body.addView(info[0]);
+        prefToggle("Mostrar o FPS no jogo", null, "show_fps", false);
 
-    private void driver() {
-        sectionTitle("Renderizador");
-        row("Renderizador",
-                "OpenGL ES é o padrão. O Vulkan é experimental: se não iniciar ou falhar, o jogo volta ao OpenGL ES (escolha Vulkan de novo para tentar outra vez).",
-                stepper(new String[]{"OpenGL ES", "Vulkan"}, prefs.getBoolean("renderer_vulkan", false) ? 1 : 0, new Choice() {
+        card("Exibição", false);
+        storeRows(0);
+
+        card("Renderizador", false);
+        select("API gráfica", "O Vulkan é experimental: se falhar, o jogo volta ao OpenGL ES.", new String[]{"OpenGL ES", "Vulkan"},
+                prefs.getBoolean("renderer_vulkan", false) ? 1 : 0, new Choice() {
                     @Override
                     public void chosen(int idx) {
                         prefs.edit().putBoolean("renderer_vulkan", idx == 1).commit();
                         new File(context.getFilesDir(), "vulkan_falhou.txt").delete();
                         new File(context.getFilesDir(), "vulkan_testando.txt").delete();
                     }
-                }));
-        actionRow("DRIVERS DE GPU (VULKAN)", new View.OnClickListener() {
+                });
+        action("DRIVERS DE GPU", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 host.openDrivers();
             }
         });
-        actionRow("TESTAR O VULKAN DO APARELHO", new View.OnClickListener() {
+        action("TESTAR O VULKAN", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 host.openVulkanTest();
             }
         });
-    }
 
-    private void play() {
-        sectionTitle("Luta");
-        final int[] levels = {-1, 0, 3, 7, 11, 15};
-        int at = 0;
-        for (int k = 0; k < levels.length; k++) if (levels[k] == prefs.getInt("cpu_level", -1)) at = k;
-        row("Dificuldade da CPU", "\"Do jogo\" mantém a escolha dos menus. As outras forçam o nível da IA em todas as lutas. Vale na próxima vez que o jogo iniciar.",
-                stepper(new String[]{"Do jogo", "Muito fácil", "Fácil", "Normal", "Difícil", "Máxima"}, at, new Choice() {
-                    @Override
-                    public void chosen(int idx) {
-                        prefs.edit().putInt("cpu_level", levels[idx]).commit();
-                    }
-                }));
-        storeSection(1);
-    }
-
-    private void performance() {
-        sectionTitle("Desempenho");
-        boolRow("Usar os núcleos rápidos", "Mantém as partes pesadas do jogo nos núcleos mais rápidos (recomendado).", "big_cores", true);
-        boolRow("Vídeos em outro núcleo (experimental)", "Pode reduzir os travamentos dos vídeos. Se algo ficar estranho, desligue.", "ipu_thread", false);
-        boolRow("Guardar os shaders compilados", "Evita as pequenas travadas quando um efeito aparece pela primeira vez.", "shader_cache", true);
-        actionRow("LIMPAR OS SHADERS GUARDADOS", new View.OnClickListener() {
+        card("Avançado", true);
+        prefToggle("Usar os núcleos rápidos", "Recomendado.", "big_cores", true);
+        prefToggle("Vídeos em outro núcleo", "Experimental. Se algo ficar estranho, desligue.", "ipu_thread", false);
+        prefToggle("Guardar os shaders compilados", "Evita travadas quando um efeito aparece pela primeira vez.", "shader_cache", true);
+        action("LIMPAR SHADERS", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 host.clearShaderCache();
@@ -342,24 +345,110 @@ final class SettingsPages {
         });
     }
 
-    private void technical() {
-        sectionTitle("Informações técnicas");
-        note("Aparelho: " + Build.MANUFACTURER + " " + Build.MODEL + "  ·  Android " + Build.VERSION.RELEASE
-                + "\nRenderizador escolhido: " + (prefs.getBoolean("renderer_vulkan", false) ? "Vulkan" : "OpenGL ES")
-                + "\nPasta de dados: " + context.getFilesDir().getAbsolutePath());
-        boolRow("Mostrar o log no jogo", "O registro de execução por cima da imagem.", "show_log", false);
-        actionRow("VER O LOG DA ÚLTIMA EXECUÇÃO", new View.OnClickListener() {
+    private void controls() {
+        card("Controles na tela", false);
+        body.addView(new Art.Controller(context), new LinearLayout.LayoutParams(-1, dp(120)));
+        action("EDITAR OS CONTROLES", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.editControls();
+            }
+        });
+        note("Arraste cada botão e escolha tamanho, transparência e quais aparecem.");
+
+        card("Aparência", false);
+        slider("Transparência geral", "pad_opacity", 10, 100, 55, "%");
+        slider("Tamanho geral", "pad_size", 60, 160, 100, "%");
+
+        card("Comportamento", false);
+        prefToggle("Vibração ao tocar", null, "haptics", true);
+        prefToggle("Analógico flutuante", "Aparece onde o dedo toca.", "stick_float", false);
+        prefToggle("Esconder com controle físico", "Bluetooth ou USB.", "auto_hide", true);
+        prefToggle("Pausar ao abrir o menu", null, "pause_on_menu", true);
+        action("RESTAURAR OS CONTROLES", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.resetPad();
+            }
+        });
+    }
+
+    private void extras() {
+        card("Luta", false);
+        final int[] levels = {-1, 0, 3, 7, 11, 15};
+        int at = 0;
+        for (int k = 0; k < levels.length; k++) if (levels[k] == prefs.getInt("cpu_level", -1)) at = k;
+        select("Dificuldade da CPU", "\"Do jogo\" mantém a escolha dos menus. Vale na próxima vez que o jogo iniciar.",
+                new String[]{"Do jogo", "Muito fácil", "Fácil", "Normal", "Difícil", "Máxima"}, at, new Choice() {
+                    @Override
+                    public void chosen(int idx) {
+                        prefs.edit().putInt("cpu_level", levels[idx]).commit();
+                    }
+                });
+        card("Conteúdo e efeitos", false);
+        storeRows(1);
+        card("Trapaças: jogador 1 (você)", true);
+        storeRows(2);
+        card("Trapaças: jogador 2 (oponente)", true);
+        storeRows(3);
+    }
+
+    private void link(final String title, final String url, String what) {
+        divider();
+        LinearLayout col = texts(title, what);
+        col.setPadding(0, dp(9), 0, dp(9));
+        TextView u = text(url.replace("https://", ""), 11.5f, 0xFF7FB2FF, false);
+        u.setPaintFlags(u.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        col.addView(u);
+        col.setSoundEffectsEnabled(false);
+        col.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.openLink(url);
+            }
+        });
+        body.addView(col);
+    }
+
+    private String version() {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
+        }
+    }
+
+    private void about() {
+        card("Dragon Ball Z: Infinite World", false);
+        ImageView logo = new ImageView(context);
+        logo.setImageDrawable(Ui.image(context, "art_logo"));
+        body.addView(logo, new LinearLayout.LayoutParams(-1, dp(88)));
+        note("Launcher v" + version() + "\nPS2, versão USA (SLUS-21842)\nDesenvolvedora: Dimps  ·  Publicação: Atari\nProjeto de fãs, não oficial.");
+
+        card("Créditos e repositórios", false);
+        link("arielxflores / DBZ-Infinite-World-Vita", "https://github.com/arielxflores/DBZ-Infinite-World-Vita",
+                "Projeto principal: a base deste port (AGPL-3.0).");
+        link("z3xox / Tenkaichi3Decomp", "https://github.com/z3xox/Tenkaichi3Decomp", "Apoio do projeto principal.");
+        link("Rage-lab / Dragonball-Z-Infinite-World-Decomp", "https://github.com/Rage-lab/Dragonball-Z-Infinite-World-Decomp", "Nomes de funções.");
+        link("dfdx047 / Tenkaichi3DecompAndroid", "https://github.com/dfdx047/Tenkaichi3DecompAndroid", "Referência para Vulkan, drivers e controles.");
+        link("bylaws / libadrenotools", "https://github.com/bylaws/libadrenotools", "Drivers Vulkan.");
+
+        card("Informações técnicas", false);
+        note(Build.MANUFACTURER + " " + Build.MODEL + "  ·  Android " + Build.VERSION.RELEASE
+                + "\nRenderizador: " + (prefs.getBoolean("renderer_vulkan", false) ? "Vulkan" : "OpenGL ES")
+                + "\nDados: " + context.getFilesDir().getAbsolutePath());
+        prefToggle("Mostrar o log no jogo", null, "show_log", false);
+        action("VER O ÚLTIMO LOG", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 host.showLog();
             }
         });
-        actionRow("RESTAURAR AS CONFIGURAÇÕES DO JOGO", new View.OnClickListener() {
+        action("RESTAURAR OPÇÕES DO JOGO", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                        .setTitle("Restaurar configurações")
-                        .setMessage("Voltar menus, HUD, resolução, extras e trapaças ao padrão? Os saves não são tocados.")
+                new AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Restaurar opções")
+                        .setMessage("Voltar exibição, extras e trapaças ao padrão? Os saves não são tocados.")
                         .setNegativeButton("Cancelar", null)
                         .setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
                             @Override
@@ -372,64 +461,11 @@ final class SettingsPages {
         });
     }
 
-    private String version() {
-        try {
-            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
-        } catch (Exception e) {
-            return "?";
-        }
-    }
-
-    private void link(String title, String url, String what, boolean main) {
-        TextView t = text(title, main ? 17 : 14, Ui.YELLOW, true);
-        t.setPadding(0, (int) Ui.dp(context, 12), 0, 0);
-        content.addView(t);
-        content.addView(text(what, 12, Ui.TEXT, false));
-        TextView u = text(url.replace("https://", ""), 12, Ui.DIM, false);
-        u.setPaintFlags(u.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-        content.addView(u);
-        final String go = url;
-        View.OnClickListener open = new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                host.openLink(go);
-            }
-        };
-        t.setSoundEffectsEnabled(false);
-        u.setSoundEffectsEnabled(false);
-        t.setOnClickListener(open);
-        u.setOnClickListener(open);
-    }
-
-    private void about() {
-        ImageView logo = new ImageView(context);
-        logo.setImageDrawable(Ui.image(context, "art_logo"));
-        content.addView(logo, new LinearLayout.LayoutParams(-1, (int) Ui.dp(context, 96)));
-        note("Launcher: v" + version() + "\nJogo: Dragon Ball Z: Infinite World (PS2, USA, SLUS-21842)\nProjeto de fãs, não oficial.");
-        sectionTitle("Desenvolvedora do jogo");
-        content.addView(text("Dimps", 20, Ui.YELLOW, true));
-        note("Dragon Ball Z: Infinite World, publicado pela Atari.");
-        sectionTitle("Projeto principal do port");
-        link("arielxflores / DBZ-Infinite-World-Vita", "https://github.com/arielxflores/DBZ-Infinite-World-Vita",
-                "A base deste port: recompilador e runtime (AGPL-3.0).", true);
-        sectionTitle("Outros repositórios");
-        link("z3xox / Tenkaichi3Decomp", "https://github.com/z3xox/Tenkaichi3Decomp", "Apoio do projeto principal.", false);
-        link("Rage-lab / Dragonball-Z-Infinite-World-Decomp", "https://github.com/Rage-lab/Dragonball-Z-Infinite-World-Decomp", "Nomes de funções usados pelo projeto principal.", false);
-        link("dfdx047 / Tenkaichi3DecompAndroid", "https://github.com/dfdx047/Tenkaichi3DecompAndroid", "Referência para Vulkan, drivers e controles.", false);
-        link("bylaws / libadrenotools", "https://github.com/bylaws/libadrenotools", "Carregamento de drivers Vulkan.", false);
-    }
-
-    void build(int page, LinearLayout into) {
-        content = into;
-        if (page == PLAY) play();
-        else if (page == VIDEO) {
-            video();
-            driver();
-            performance();
-        } else if (page == CONTROLS) controls();
-        else if (page == ABOUT) {
-            about();
-            technical();
-        }
+    void build(int which, LinearLayout into) {
+        page = into;
+        if (which == VIDEO) video();
+        else if (which == CONTROLS) controls();
+        else if (which == EXTRAS) extras();
+        else if (which == ABOUT) about();
     }
 }

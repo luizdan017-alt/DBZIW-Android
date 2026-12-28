@@ -25,14 +25,15 @@ import java.io.File;
  *  com a capa e o disco girando. O jogo roda em outro processo. */
 public class LauncherActivity extends Activity implements SettingsPages.Host {
     private static final int REQ_ISO = 2001;
-    private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "SOBRE"};
+    private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "EXTRAS", "SOBRE"};
 
     private SharedPreferences prefs;
     private ScrollView scroll;
     private LinearLayout page;
-    private final Widgets.GlossyButton[] tabs = new Widgets.GlossyButton[TABS.length];
-    private static final int[] ICONS = {Art.BALL, Art.CLAPPER, Art.PAD, Art.INFO};
+    private final NavItem[] tabs = new NavItem[TABS.length];
+    private static final int[] ICONS = {Art.BALL, Art.CLAPPER, Art.PAD, Art.STAR, Art.INFO};
     private int tab;
+    private boolean land;
     private Widgets.GlossyButton playBtn;
     private TextView statusView;
     private ImageView disc;
@@ -51,29 +52,105 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         prefs = getSharedPreferences("iw", MODE_MULTI_PROCESS);
         if (b != null) tab = b.getInt("tab", 0);
         getWindow().setStatusBarColor(0x00000000);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        getWindow().setNavigationBarColor(Ui.BG);
+        getWindow().setNavigationBarColor(0xFF040B1F);
+        buildUi();
+        refreshIso();
+    }
 
-        /* fundo fixo; conteudo rolavel; barra de abas fixa embaixo */
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration cfg) {
+        super.onConfigurationChanged(cfg);
+        buildUi();   /* retrato e paisagem tem desenhos proprios */
+    }
+
+    private void applyBars() {
+        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        if (land) f |= View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        getWindow().getDecorView().setSystemUiVisibility(f);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focus) {
+        super.onWindowFocusChanged(focus);
+        if (focus) applyBars();
+    }
+
+    private int statusHeight() {
+        int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        return id > 0 ? getResources().getDimensionPixelSize(id) : dp(26);
+    }
+
+    private void buildUi() {
+        land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels;
+        applyBars();
         FrameLayout root = new FrameLayout(this);
         root.addView(new Art.Background(this), new FrameLayout.LayoutParams(-1, -1));
         LinearLayout screen = new LinearLayout(this);
-        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setOrientation(land ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         root.addView(screen, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(land ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        nav.setBackgroundColor(0xF2040B1F);
+        for (int i = 0; i < TABS.length; i++) {
+            final int idx = i;
+            tabs[i] = new NavItem(this, TABS[i], ICONS[i]);
+            tabs[i].setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (idx != tab) showTab(idx);
+                }
+            });
+            nav.addView(tabs[i], land ? new LinearLayout.LayoutParams(-1, 0, 1f) : new LinearLayout.LayoutParams(0, -1, 1f));
+        }
+
         scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(col);
-        col.addView(header(), new LinearLayout.LayoutParams(-1, -2));
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        col.addView(page, margins(-1, -2, 10, 4));
-        screen.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-        screen.addView(tabBar(), new LinearLayout.LayoutParams(-1, dp(56)));
+
+        playBtn = new Widgets.GlossyButton(this, true);
+        playBtn.setArt(Art.BALL);
+        playBtn.setHighlight(true);
+        playBtn.setTextFraction(0.38f);
+        playBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onPlay();
+            }
+        });
+
+        if (land) {
+            /* lateral de navegacao | arte, logo e JOGAR | pagina */
+            screen.addView(nav, new LinearLayout.LayoutParams(dp(76), -1));
+            LinearLayout hero = new LinearLayout(this);
+            hero.setOrientation(LinearLayout.VERTICAL);
+            hero.addView(new ArtView(this, 0.62f, 0.22f), new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, 0, 1f);
+            ll.topMargin = -dp(18);
+            hero.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
+            hero.addView(playBtn, margins(-1, dp(62), 20, 2));
+            View gap = new View(this);
+            hero.addView(gap, new LinearLayout.LayoutParams(-1, dp(10)));
+            screen.addView(hero, new LinearLayout.LayoutParams(0, -1, 0.44f));
+            col.addView(page, margins(-1, -2, 10, 12));
+            screen.addView(scroll, new LinearLayout.LayoutParams(0, -1, 0.56f));
+        } else {
+            /* arte de ponta a ponta se desfazendo no fundo; logo; pagina; barra embaixo */
+            col.addView(new ArtView(this, 0.66f, 0f), new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(232), dp(96));
+            ll.gravity = Gravity.CENTER_HORIZONTAL;
+            ll.topMargin = -dp(20);
+            col.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
+            col.addView(page, margins(-1, -2, 12, 8));
+            screen.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+            screen.addView(nav, new LinearLayout.LayoutParams(-1, dp(66)));
+        }
         setContentView(root);
         showTab(tab);
-        refreshIso();
     }
 
     private LinearLayout.LayoutParams margins(int w, int h, int side, int top) {
@@ -89,87 +166,25 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         return v;
     }
 
-    private TextView label(String s, float sp, int color, float spacing) {
+    private TextView label(String s, float sp, int color) {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        t.setLetterSpacing(spacing);
         t.setGravity(Gravity.CENTER);
         return t;
-    }
-
-    /** O banner inteiro abaixo da barra de status, sem nada por cima dos personagens (so os ultimos pontos da borda de baixo
-     *  se desfazem no azul); o logo vem depois, fora da imagem. */
-    private View header() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
-        int status = id > 0 ? getResources().getDimensionPixelSize(id) : dp(26);
-        int h = getResources().getDisplayMetrics().widthPixels * 941 / 1672;   /* a proporcao do banner */
-        FrameLayout pic = new FrameLayout(this);
-        pic.addView(image("art_banner", ImageView.ScaleType.FIT_XY), new FrameLayout.LayoutParams(-1, h));
-        View down = new View(this);
-        down.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00071634, Ui.BG}));
-        pic.addView(down, new FrameLayout.LayoutParams(-1, dp(12), Gravity.BOTTOM));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, h);
-        lp.topMargin = status;
-        box.addView(pic, lp);
-        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(230), dp(96));
-        ll.gravity = Gravity.CENTER_HORIZONTAL;
-        ll.topMargin = -h / 14;
-        box.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
-        return box;
-    }
-
-    private Widgets.GlossyButton button(String text, int icon, boolean red, View.OnClickListener l) {
-        Widgets.GlossyButton b = new Widgets.GlossyButton(this, red);
-        b.setLabel(text);
-        b.setArt(icon);
-        b.setOnClickListener(l);
-        return b;
-    }
-
-    private View.OnClickListener goTo(final int i) {
-        return new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (i != tab) showTab(i);
-            }
-        };
-    }
-
-    private View tabBar() {
-        LinearLayout bar = new LinearLayout(this);
-        bar.setBackgroundColor(0xFF040B1F);
-        bar.setPadding(dp(2), dp(3), dp(2), dp(3));
-        for (int i = 0; i < TABS.length; i++) {
-            tabs[i] = button(TABS[i], Art.NONE, false, goTo(i));
-            tabs[i].setTextFraction(0.34f);
-            bar.addView(tabs[i], new LinearLayout.LayoutParams(0, -1, i == 2 ? 1.3f : 1f));
-        }
-        return bar;
     }
 
     private void showTab(int i) {
         boolean changed = i != tab;
         tab = i;
-        for (int k = 0; k < tabs.length; k++) tabs[k].setHighlight(k == i);
+        for (int k = 0; k < tabs.length; k++) tabs[k].setOn(k == i);
         page.removeAllViews();
-        playBtn = null;
         statusView = null;
         disc = null;
         if (i == SettingsPages.PLAY) playPage();
-        else {
-            Widgets.GlossyButton title = button(TABS[i], ICONS[i], true, null);
-            title.setTextFraction(0.40f);
-            title.setClickable(false);
-            title.setEnabled(false);
-            page.addView(title, margins(-1, dp(52), 20, 0));
-            page.addView(pageCard(i), margins(-1, -2, 0, 2));
-        }
-        View end = new View(this);
-        page.addView(end, new LinearLayout.LayoutParams(-1, dp(40)));
+        else new SettingsPages(this, prefs, new SettingsStore(getFilesDir()), this).build(i, page);
+        page.addView(new View(this), new LinearLayout.LayoutParams(-1, dp(20)));
         if (changed) {
             scroll.scrollTo(0, 0);
             page.setAlpha(0f);
@@ -178,58 +193,39 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         }
     }
 
-    private LinearLayout pageCard(int i) {
-        LinearLayout card = card();
-        new SettingsPages(this, prefs, new SettingsStore(getFilesDir()), this).build(i, card);
-        return card;
-    }
-
-    private LinearLayout card() {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(Ui.rounded(Ui.CARD, dp(18), Ui.LINE, dp(1)));
-        c.setPadding(dp(16), dp(14), dp(16), dp(16));
-        return c;
-    }
-
     private void playPage() {
-        playBtn = button("JOGAR", Art.BALL, true, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                onPlay();
-            }
-        });
-        playBtn.setHighlight(true);
-        LinearLayout row = new LinearLayout(this);
-        row.addView(playBtn, new LinearLayout.LayoutParams(0, -1, 1.15f));
-        row.addView(button("VÍDEO", Art.CLAPPER, false, goTo(SettingsPages.VIDEO)), new LinearLayout.LayoutParams(0, -1, 1f));
-        page.addView(row, margins(-1, dp(62), 0, 0));
-        LinearLayout row2 = new LinearLayout(this);
-        row2.addView(button("CONTROLES", Art.PAD, false, goTo(SettingsPages.CONTROLS)), new LinearLayout.LayoutParams(0, -1, 1.15f));
-        row2.addView(button("SOBRE", Art.INFO, false, goTo(SettingsPages.ABOUT)), new LinearLayout.LayoutParams(0, -1, 1f));
-        page.addView(row2, margins(-1, dp(56), 0, 2));
-
-        LinearLayout card = card();
+        if (!land) {
+            if (playBtn.getParent() != null) ((android.view.ViewGroup) playBtn.getParent()).removeView(playBtn);
+            page.addView(playBtn, margins(-1, dp(66), 4, 0));
+        }
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.rounded(0xE60C1C42, dp(14), 0xFF23427F, dp(1)));
+        card.setPadding(dp(14), dp(14), dp(14), dp(12));
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        int paneW = land ? (int) ((m.widthPixels - dp(76)) * 0.56f) - dp(48) : m.widthPixels - dp(52);
+        int coverW = Math.min(paneW * 52 / 100, dp(170)), coverH = coverW * 1435 / 1000, discD = Math.min(paneW * 58 / 100, dp(188));
         FrameLayout art = new FrameLayout(this);
-        int coverW = dp(156), coverH = coverW * 1435 / 1000, discD = dp(170);
         disc = image("art_disc", ImageView.ScaleType.FIT_CENTER);
         art.addView(disc, new FrameLayout.LayoutParams(discD, discD, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
         art.addView(image("art_cover", ImageView.ScaleType.FIT_CENTER),
                 new FrameLayout.LayoutParams(coverW, coverH, Gravity.LEFT | Gravity.CENTER_VERTICAL));
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Math.min(coverW + discD * 6 / 10,
-                getResources().getDisplayMetrics().widthPixels - dp(52)), coverH);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Math.min(coverW + discD * 6 / 10, paneW), coverH);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(art, alp);
-        statusView = label("", 13, Ui.TEXT, 0f);
+        statusView = label("", 13, Ui.TEXT);
         card.addView(statusView, margins(-1, -2, 0, 10));
-        card.addView(button("IMPORTAR ISO", Art.NONE, false, new View.OnClickListener() {
+        Widgets.GlossyButton imp = new Widgets.GlossyButton(this, false);
+        imp.setLabel("IMPORTAR ISO");
+        imp.setTextFraction(0.32f);
+        imp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 pickIso();
             }
-        }), margins(-1, dp(50), 20, 8));
-        page.addView(card, margins(-1, -2, 0, 8));
-        page.addView(pageCard(SettingsPages.PLAY), margins(-1, -2, 0, 8));
+        });
+        card.addView(imp, margins(-1, dp(48), 24, 8));
+        page.addView(card, margins(-1, -2, 0, land ? 0 : 10));
         startSpin();
         render();
     }
@@ -282,8 +278,10 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             color = Ui.RED;
             button = "OUTRA ISO";
         }
-        statusView.setText(status);
-        statusView.setTextColor(color);
+        if (statusView != null) {
+            statusView.setText(status);
+            statusView.setTextColor(color);
+        }
         playBtn.setLabel(button);
         playBtn.setAlpha(isoCode == -2 ? 0.65f : 1f);
     }

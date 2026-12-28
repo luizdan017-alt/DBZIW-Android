@@ -294,6 +294,7 @@ final class Widgets {
                 }
             }
             p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF000000);   /* o alfa do brilho nao pode passar para o preenchimento */
             p.setShader(new LinearGradient(0, body.top, 0, body.bottom, new int[]{red || highlight ? 0xFFE8301F : 0xFFB5140F, 0xFF8E0A0C, 0xFF4E0508},
                     new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
             c.drawPath(hex, p);

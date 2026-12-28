@@ -33,6 +33,16 @@ jobs:
           path: out/*.apk
           retention-days: 14
           if-no-files-found: error
+      - name: Publicar o APK em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="$(ls out/*.apk)"
+          ver="$(basename "$apk" .apk)"; ver="${ver#DBZIW_}"
+          gh release create "v$ver-b$GITHUB_RUN_NUMBER" "$apk" \
+            --title "DBZIW Android $ver (build $GITHUB_RUN_NUMBER)" \
+            --notes "APK gerado pelo GitHub Actions a partir do commit $GITHUB_SHA. Uso pessoal: contem codigo do jogo recompilado, nao redistribua." \
+            --target "$GITHUB_SHA" --latest
       - name: Guardar o log do build no ramo build-log
         if: always()
         run: |

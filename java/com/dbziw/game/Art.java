@@ -14,7 +14,7 @@ import java.util.Random;
 
 /** Desenhos vetoriais do launcher: icones dos botoes, o fundo com energia e o controle. Sem imagens extras. */
 final class Art {
-    static final int NONE = 0, BALL = 1, CLAPPER = 2, PAD = 3, INFO = 4;
+    static final int NONE = 0, BALL = 1, CLAPPER = 2, PAD = 3, INFO = 4, STAR = 5;
     private static final int GOLD = 0xFFFFC21A;
 
     private Art() {}
@@ -67,6 +67,18 @@ final class Art {
             c.drawRect(x - r * 0.545f, y - r * 0.29f, x - r * 0.415f, y + r * 0.12f, p);
             c.drawCircle(x + r * 0.36f, y, r * 0.1f, p);
             c.drawCircle(x + r * 0.64f, y - r * 0.17f, r * 0.1f, p);
+        } else if (kind == STAR) {
+            p.setColor(0xFFFFC21A);
+            Path st = new Path();
+            for (int i = 0; i < 10; i++) {
+                double a = Math.PI * i / 5 - Math.PI / 2;
+                float d = i % 2 == 0 ? r : r * 0.45f;
+                float px = x + (float) Math.cos(a) * d, py = y + (float) Math.sin(a) * d;
+                if (i == 0) st.moveTo(px, py);
+                else st.lineTo(px, py);
+            }
+            st.close();
+            c.drawPath(st, p);
         } else if (kind == INFO) {
             p.setColor(0xFFFFFFFF);
             c.drawCircle(x, y, r, p);

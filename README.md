@@ -13,7 +13,7 @@ Este repositório **não contém nem distribui** a ISO, o executável, o código
 | Parte | Situação |
 |---|---|
 | Build no GitHub Actions | simulado em computador, **ainda não executado no GitHub** |
-| Launcher (menu em quatro abas, editor de controles) | compila; ainda não validado no aparelho |
+| Launcher (cinco abas, retrato e paisagem, editor de controles) | compila; ainda não validado no aparelho |
 | Dificuldade da CPU | feita pela análise do executável; **ainda não testada no aparelho** |
 | Renderizador OpenGL ES | padrão |
 | Renderizador Vulkan | experimental: testado só em computador, **ainda não no aparelho** |
@@ -26,13 +26,9 @@ Aparelho de referência: Moto G9 Play (Adreno 610, Android 11).
 
 O repositório precisa ser **privado**, porque guarda em `inputs/` o `SLUS_218.42`, a arte oficial (`arte-privada.zip`) e a chave de assinatura (`debug.keystore`). O build recusa repositório público.
 
-Cada envio para `main` compila o APK. Para compilar sem mudar nada: *Actions → APK → Run workflow*. O APK fica no artefato **DBZIW-apk** da execução; o log do último build fica no ramo `build-log`.
+Cada envio para `main` compila o APK. Para compilar sem mudar nada: *Actions → APK → Run workflow*. O APK é publicado na aba **Releases** (e no artefato **DBZIW-apk** da execução); o log do último build fica no ramo `build-log`.
 
 A chave em `inputs/debug.keystore` é a mesma do APK já instalado: não a troque, senão o Android exige desinstalar o app, o que apaga os saves.
-
-## Vídeos
-
-Os vídeos do jogo são MPEG-2 e hoje são decodificados por software.
 
 ## Organização
 
