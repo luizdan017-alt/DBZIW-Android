@@ -244,34 +244,88 @@ final class Widgets {
             }
         }
 
+        private int art;
+        private boolean highlight;
+        private final android.graphics.Path hex = new android.graphics.Path();
+
+        void setArt(int kind) {
+            art = kind;
+            invalidate();
+        }
+
+        /** Destaque: borda e brilho dourados (o botao JOGAR e a aba escolhida). */
+        void setHighlight(boolean on) {
+            highlight = on;
+            invalidate();
+        }
+
+        @Override
+        public boolean dispatchTouchEvent(MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) animate().scaleX(0.96f).scaleY(0.96f).setDuration(70).start();
+            else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) animate().scaleX(1f).scaleY(1f).setDuration(110).start();
+            return super.dispatchTouchEvent(e);
+        }
+
+        private void shape(float l, float t, float r, float b) {
+            float cut = Math.min((b - t) * 0.34f, (r - l) * 0.12f), cy = (t + b) / 2;
+            hex.reset();
+            hex.moveTo(l + cut, t);
+            hex.lineTo(r - cut, t);
+            hex.lineTo(r, cy);
+            hex.lineTo(r - cut, b);
+            hex.lineTo(l + cut, b);
+            hex.lineTo(l, cy);
+            hex.close();
+        }
+
         @Override
         protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight();
-            float dy = down ? 2f : 0f;
-            body.set(3f, 3f + dy, w - 3f, h - 3f + dy);
-            float rad = Math.min(body.height() * 0.28f, Ui.dp(getContext(), 18));
+            float w = getWidth(), h = getHeight(), pad = Ui.dp(getContext(), 4);
+            body.set(pad, pad, w - pad, h - pad);
+            shape(body.left, body.top, body.right, body.bottom);
+            p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);
+            if (highlight) {   /* brilho: tracos cada vez mais largos e transparentes (vale em qualquer Android) */
+                for (int k = 3; k >= 1; k--) {
+                    p.setStrokeWidth(Ui.dp(getContext(), 2.6f * k));
+                    p.setColor(((0x55 / k) << 24) | 0x00FFC21A);
+                    c.drawPath(hex, p);
+                }
+            }
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0, body.top, 0, body.bottom, red ? 0xFFFF3B25 : Ui.RED_LIGHT, red ? 0xFFB30D0D : Ui.RED_DARK, Shader.TileMode.CLAMP));
-            c.drawRoundRect(body, rad, rad, p);
+            p.setShader(new LinearGradient(0, body.top, 0, body.bottom, new int[]{red || highlight ? 0xFFE8301F : 0xFFB5140F, 0xFF8E0A0C, 0xFF4E0508},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            c.drawPath(hex, p);
             p.setShader(null);
             if (down) {
-                p.setColor(0x44000000);
-                c.drawRoundRect(body, rad, rad, p);
+                p.setColor(0x33000000);
+                c.drawPath(hex, p);
             }
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(Ui.dp(getContext(), red ? 2.5f : 1.5f));
-            p.setColor(red ? 0xFFFFC21A : 0xFFC98A00);
-            c.drawRoundRect(body, rad, rad, p);
+            p.setStrokeWidth(Ui.dp(getContext(), highlight ? 2.4f : 1.5f));
+            p.setColor(highlight ? 0xFFFFE08A : 0xFFD99A1E);
+            c.drawPath(hex, p);
+
             p.setStyle(Paint.Style.FILL);
-            p.setTypeface(Typeface.DEFAULT_BOLD);
-            p.setTextAlign(Paint.Align.CENTER);
+            p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC));
             float size = body.height() * Math.min(textFrac, 0.40f);
             p.setTextSize(size);
-            float tw = p.measureText(label), max = body.width() * 0.9f;
-            if (tw > max) p.setTextSize(size * max / tw);
-            p.setColor(Ui.YELLOW);
-            p.setShadowLayer(3f, 0f, 2f, 0xAA000000);
-            c.drawText(label, body.centerX(), body.centerY() - (p.descent() + p.ascent()) / 2f, p);
+            float is = art == Art.NONE ? 0f : body.height() * 0.52f, gap = is > 0 ? body.height() * 0.16f : 0f;
+            float max = body.width() * 0.84f - is - gap;
+            float tw = p.measureText(label);
+            if (tw > max) {
+                p.setTextSize(size * max / tw);
+                tw = max;
+            }
+            float x = body.centerX() - (is + gap + tw) / 2f;
+            if (is > 0) Art.icon(c, art, x + is / 2, body.centerY(), is, p);
+            p.setShader(null);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFFFFFFFF);
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setShadowLayer(3f, 0f, 2f, 0xCC000000);
+            c.drawText(label, x + is + gap, body.centerY() - (p.descent() + p.ascent()) / 2f, p);
             p.clearShadowLayer();
         }
     }

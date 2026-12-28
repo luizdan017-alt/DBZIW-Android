@@ -9,6 +9,8 @@ import android.graphics.Paint;
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
 import android.graphics.Typeface;
+import android.os.Build;
+import android.widget.ImageView;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -18,7 +20,7 @@ import android.widget.TextView;
 /** As opcoes das abas VIDEO, CONTROLES, DRIVER e MAIS do launcher. As opcoes do jogo (Exibicao, Extras, Jogador 1/2) sao as
  *  mesmas da tela "segure SELECT" e vao para settings.txt. */
 final class SettingsPages {
-    static final int VIDEO = 1, CONTROLS = 2, DRIVER = 3, MORE = 4, ABOUT = 5;
+    static final int PLAY = 0, VIDEO = 1, CONTROLS = 2, ABOUT = 3;
 
     interface Host {
         void showLog();
@@ -75,17 +77,17 @@ final class SettingsPages {
         final int[] idx = {cur};
         LinearLayout box = new LinearLayout(c);
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(Ui.vertical(Ui.RED_LIGHT, Ui.RED_DARK, Ui.dp(c, 22)));
-        final TextView left = text("‹", 22, Ui.AQUA, true);
+        box.setBackground(Ui.rounded(0x66040C22, Ui.dp(c, 8), 0xFF2F5296, Ui.dp(c, 1)));
+        final TextView left = text("◀", 14, 0xFFFFC21A, true);
         final TextView mid = text(labels[cur], 14, Ui.TEXT, true);
-        final TextView rightArrow = text("›", 22, Ui.AQUA, true);
+        final TextView rightArrow = text("▶", 14, 0xFFFFC21A, true);
         mid.setGravity(Gravity.CENTER);
         mid.setSingleLine(true);
         left.setGravity(Gravity.CENTER);
         rightArrow.setGravity(Gravity.CENTER);
         int pad = (int) Ui.dp(c, 12);
-        left.setPadding(pad, (int) Ui.dp(c, 4), pad, (int) Ui.dp(c, 6));
-        rightArrow.setPadding(pad, (int) Ui.dp(c, 4), pad, (int) Ui.dp(c, 6));
+        left.setPadding(pad, (int) Ui.dp(c, 8), pad, (int) Ui.dp(c, 8));
+        rightArrow.setPadding(pad, (int) Ui.dp(c, 8), pad, (int) Ui.dp(c, 8));
         View.OnClickListener next = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -261,6 +263,7 @@ final class SettingsPages {
     }
 
     private void controls() {
+        content.addView(new Art.Controller(context), new LinearLayout.LayoutParams(-1, (int) Ui.dp(context, 130)));
         sectionTitle("Controles na tela");
         actionRow("EDITAR OS CONTROLES", new View.OnClickListener() {
             @Override
@@ -311,7 +314,7 @@ final class SettingsPages {
         });
     }
 
-    private void more() {
+    private void play() {
         sectionTitle("Luta");
         final int[] levels = {-1, 0, 3, 7, 11, 15};
         int at = 0;
@@ -324,6 +327,9 @@ final class SettingsPages {
                     }
                 }));
         storeSection(1);
+    }
+
+    private void performance() {
         sectionTitle("Desempenho");
         boolRow("Usar os núcleos rápidos", "Mantém as partes pesadas do jogo nos núcleos mais rápidos (recomendado).", "big_cores", true);
         boolRow("Vídeos em outro núcleo (experimental)", "Pode reduzir os travamentos dos vídeos. Se algo ficar estranho, desligue.", "ipu_thread", false);
@@ -334,7 +340,13 @@ final class SettingsPages {
                 host.clearShaderCache();
             }
         });
-        sectionTitle("Diagnóstico");
+    }
+
+    private void technical() {
+        sectionTitle("Informações técnicas");
+        note("Aparelho: " + Build.MANUFACTURER + " " + Build.MODEL + "  ·  Android " + Build.VERSION.RELEASE
+                + "\nRenderizador escolhido: " + (prefs.getBoolean("renderer_vulkan", false) ? "Vulkan" : "OpenGL ES")
+                + "\nPasta de dados: " + context.getFilesDir().getAbsolutePath());
         boolRow("Mostrar o log no jogo", "O registro de execução por cima da imagem.", "show_log", false);
         actionRow("VER O LOG DA ÚLTIMA EXECUÇÃO", new View.OnClickListener() {
             @Override
@@ -358,7 +370,14 @@ final class SettingsPages {
                         }).show();
             }
         });
-        note("Versão 1.1  ·  Pasta de dados: " + context.getFilesDir().getAbsolutePath());
+    }
+
+    private String version() {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
+        }
     }
 
     private void link(String title, String url, String what, boolean main) {
@@ -383,6 +402,10 @@ final class SettingsPages {
     }
 
     private void about() {
+        ImageView logo = new ImageView(context);
+        logo.setImageDrawable(Ui.image(context, "art_logo"));
+        content.addView(logo, new LinearLayout.LayoutParams(-1, (int) Ui.dp(context, 96)));
+        note("Launcher: v" + version() + "\nJogo: Dragon Ball Z: Infinite World (PS2, USA, SLUS-21842)\nProjeto de fãs, não oficial.");
         sectionTitle("Desenvolvedora do jogo");
         content.addView(text("Dimps", 20, Ui.YELLOW, true));
         note("Dragon Ball Z: Infinite World, publicado pela Atari.");
@@ -398,10 +421,15 @@ final class SettingsPages {
 
     void build(int page, LinearLayout into) {
         content = into;
-        if (page == VIDEO) video();
-        else if (page == CONTROLS) controls();
-        else if (page == DRIVER) driver();
-        else if (page == MORE) more();
-        else if (page == ABOUT) about();
+        if (page == PLAY) play();
+        else if (page == VIDEO) {
+            video();
+            driver();
+            performance();
+        } else if (page == CONTROLS) controls();
+        else if (page == ABOUT) {
+            about();
+            technical();
+        }
     }
 }

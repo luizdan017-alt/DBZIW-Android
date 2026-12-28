@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -26,12 +25,13 @@ import java.io.File;
  *  com a capa e o disco girando. O jogo roda em outro processo. */
 public class LauncherActivity extends Activity implements SettingsPages.Host {
     private static final int REQ_ISO = 2001;
-    private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "DRIVER", "MAIS", "SOBRE"};
+    private static final String[] TABS = {"JOGAR", "VÍDEO", "CONTROLES", "SOBRE"};
 
     private SharedPreferences prefs;
     private ScrollView scroll;
     private LinearLayout page;
-    private final TextView[] tabs = new TextView[TABS.length];
+    private final Widgets.GlossyButton[] tabs = new Widgets.GlossyButton[TABS.length];
+    private static final int[] ICONS = {Art.BALL, Art.CLAPPER, Art.PAD, Art.INFO};
     private int tab;
     private Widgets.GlossyButton playBtn;
     private TextView statusView;
@@ -54,18 +54,24 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         getWindow().setNavigationBarColor(Ui.BG);
 
+        /* fundo fixo; conteudo rolavel; barra de abas fixa embaixo */
+        FrameLayout root = new FrameLayout(this);
+        root.addView(new Art.Background(this), new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        root.addView(screen, new FrameLayout.LayoutParams(-1, -1));
         scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Ui.BG);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(col);
         col.addView(header(), new LinearLayout.LayoutParams(-1, -2));
-        col.addView(tabBar(), margins(-1, -2, 11, 8));
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        col.addView(page, margins(-1, -2, 14, 12));
-        setContentView(scroll);
+        col.addView(page, margins(-1, -2, 10, 4));
+        screen.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        screen.addView(tabBar(), new LinearLayout.LayoutParams(-1, dp(56)));
+        setContentView(root);
         showTab(tab);
         refreshIso();
     }
@@ -111,64 +117,71 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         box.addView(pic, lp);
         LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(230), dp(96));
         ll.gravity = Gravity.CENTER_HORIZONTAL;
-        ll.topMargin = dp(4);
+        ll.topMargin = -h / 14;
         box.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
         return box;
     }
 
-    /** Duas fileiras de tres abas: vermelhas com letras amarelas; a escolhida e mais viva e tem borda amarela. */
+    private Widgets.GlossyButton button(String text, int icon, boolean red, View.OnClickListener l) {
+        Widgets.GlossyButton b = new Widgets.GlossyButton(this, red);
+        b.setLabel(text);
+        b.setArt(icon);
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    private View.OnClickListener goTo(final int i) {
+        return new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (i != tab) showTab(i);
+            }
+        };
+    }
+
     private View tabBar() {
         LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout row = null;
+        bar.setBackgroundColor(0xFF040B1F);
+        bar.setPadding(dp(2), dp(3), dp(2), dp(3));
         for (int i = 0; i < TABS.length; i++) {
-            if (i % 3 == 0) {
-                row = new LinearLayout(this);
-                bar.addView(row, new LinearLayout.LayoutParams(-1, dp(46)));
-            }
-            final int idx = i;
-            TextView t = label(TABS[i], 13, 0xFFFFFFFF, 0.04f);
-            t.setTypeface(Typeface.DEFAULT_BOLD);
-            t.setSingleLine(true);
-            t.setSoundEffectsEnabled(false);
-            t.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (idx != tab) showTab(idx);
-                }
-            });
-            Ui.pressable(t);
-            tabs[i] = t;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
-            lp.setMargins(dp(3), dp(3), dp(3), dp(3));
-            row.addView(t, lp);
+            tabs[i] = button(TABS[i], Art.NONE, false, goTo(i));
+            tabs[i].setTextFraction(0.34f);
+            bar.addView(tabs[i], new LinearLayout.LayoutParams(0, -1, i == 2 ? 1.3f : 1f));
         }
         return bar;
     }
 
     private void showTab(int i) {
+        boolean changed = i != tab;
         tab = i;
-        for (int k = 0; k < tabs.length; k++) {
-            boolean on = k == i;
-            android.graphics.drawable.GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    on ? new int[]{0xFFFF4A2C, 0xFFC4120E} : new int[]{0xFF97100F, 0xFF66070A});
-            g.setCornerRadius(dp(13));
-            g.setStroke(dp(on ? 2 : 1), on ? 0xFFFFC21A : 0xFF8A5A00);
-            tabs[k].setBackground(g);
-            tabs[k].setAlpha(on ? 1f : 0.9f);
-        }
+        for (int k = 0; k < tabs.length; k++) tabs[k].setHighlight(k == i);
         page.removeAllViews();
         playBtn = null;
         statusView = null;
         disc = null;
-        if (i == 0) playPage();
+        if (i == SettingsPages.PLAY) playPage();
         else {
-            LinearLayout card = card();
-            new SettingsPages(this, prefs, new SettingsStore(getFilesDir()), this).build(i, card);
-            page.addView(card, margins(-1, -2, 0, 0));
+            Widgets.GlossyButton title = button(TABS[i], ICONS[i], true, null);
+            title.setTextFraction(0.40f);
+            title.setClickable(false);
+            title.setEnabled(false);
+            page.addView(title, margins(-1, dp(52), 20, 0));
+            page.addView(pageCard(i), margins(-1, -2, 0, 2));
         }
         View end = new View(this);
-        page.addView(end, new LinearLayout.LayoutParams(-1, dp(24)));
+        page.addView(end, new LinearLayout.LayoutParams(-1, dp(40)));
+        if (changed) {
+            scroll.scrollTo(0, 0);
+            page.setAlpha(0f);
+            page.setTranslationY(dp(14));
+            page.animate().alpha(1f).translationY(0f).setDuration(180).start();
+        }
+    }
+
+    private LinearLayout pageCard(int i) {
+        LinearLayout card = card();
+        new SettingsPages(this, prefs, new SettingsStore(getFilesDir()), this).build(i, card);
+        return card;
     }
 
     private LinearLayout card() {
@@ -180,43 +193,43 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     }
 
     private void playPage() {
-        playBtn = new Widgets.GlossyButton(this, true);
-        playBtn.setTextFraction(0.34f);
-        playBtn.setOnClickListener(new View.OnClickListener() {
+        playBtn = button("JOGAR", Art.BALL, true, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 onPlay();
             }
         });
-        page.addView(playBtn, margins(-1, dp(68), 0, 0));
+        playBtn.setHighlight(true);
+        LinearLayout row = new LinearLayout(this);
+        row.addView(playBtn, new LinearLayout.LayoutParams(0, -1, 1.15f));
+        row.addView(button("VÍDEO", Art.CLAPPER, false, goTo(SettingsPages.VIDEO)), new LinearLayout.LayoutParams(0, -1, 1f));
+        page.addView(row, margins(-1, dp(62), 0, 0));
+        LinearLayout row2 = new LinearLayout(this);
+        row2.addView(button("CONTROLES", Art.PAD, false, goTo(SettingsPages.CONTROLS)), new LinearLayout.LayoutParams(0, -1, 1.15f));
+        row2.addView(button("SOBRE", Art.INFO, false, goTo(SettingsPages.ABOUT)), new LinearLayout.LayoutParams(0, -1, 1f));
+        page.addView(row2, margins(-1, dp(56), 0, 2));
 
         LinearLayout card = card();
         FrameLayout art = new FrameLayout(this);
-        int avail = getResources().getDisplayMetrics().widthPixels - dp(14) * 2 - dp(16) * 2;
-        int coverW = Math.min(avail * 62 / 100, dp(220)), coverH = coverW * 1435 / 1000;
-        int discD = Math.min(avail * 64 / 100, dp(250));
-        int span = Math.min(avail, coverW + discD * 55 / 100);
+        int coverW = dp(156), coverH = coverW * 1435 / 1000, discD = dp(170);
         disc = image("art_disc", ImageView.ScaleType.FIT_CENTER);
         art.addView(disc, new FrameLayout.LayoutParams(discD, discD, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
         art.addView(image("art_cover", ImageView.ScaleType.FIT_CENTER),
                 new FrameLayout.LayoutParams(coverW, coverH, Gravity.LEFT | Gravity.CENTER_VERTICAL));
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(span, coverH);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Math.min(coverW + discD * 6 / 10,
+                getResources().getDisplayMetrics().widthPixels - dp(52)), coverH);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(art, alp);
-        card.addView(label("DISCO DO JOGO", 13, Ui.ACCENT, 0.2f), margins(-1, -2, 0, 10));
-        statusView = label("", 14, Ui.TEXT, 0f);
-        card.addView(statusView, margins(-1, -2, 0, 6));
-        Widgets.GlossyButton importBtn = new Widgets.GlossyButton(this, false);
-        importBtn.setLabel("Importar ISO");
-        importBtn.setTextFraction(0.32f);
-        importBtn.setOnClickListener(new View.OnClickListener() {
+        statusView = label("", 13, Ui.TEXT, 0f);
+        card.addView(statusView, margins(-1, -2, 0, 10));
+        card.addView(button("IMPORTAR ISO", Art.NONE, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 pickIso();
             }
-        });
-        card.addView(importBtn, margins(-1, dp(56), 0, 12));
-        page.addView(card, margins(-1, -2, 0, 12));
+        }), margins(-1, dp(50), 20, 8));
+        page.addView(card, margins(-1, -2, 0, 8));
+        page.addView(pageCard(SettingsPages.PLAY), margins(-1, -2, 0, 8));
         startSpin();
         render();
     }
@@ -255,7 +268,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
 
     private void render() {
         if (playBtn == null) return;
-        String status, button = "J O G A R";
+        String status, button = "JOGAR";
         int color = Ui.TEXT;
         if (isoCode == -1) {
             status = "Importe a ISO do jogo (versão USA) para jogar.";
@@ -267,7 +280,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         } else {
             status = iso.name + "\n" + iso.detail;
             color = Ui.RED;
-            button = "ESCOLHER OUTRA ISO";
+            button = "OUTRA ISO";
         }
         statusView.setText(status);
         statusView.setTextColor(color);
@@ -391,8 +404,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     @Override
     protected void onResume() {
         super.onResume();
-        if (tab == 0) startSpin();
-        else showTab(tab);   /* o jogo pode ter mudado settings.txt */
+        showTab(tab);   /* o jogo pode ter mudado settings.txt */
         Diag.showCrashIfAny(this);
     }
 }
