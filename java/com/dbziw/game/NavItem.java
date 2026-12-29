@@ -46,8 +46,20 @@ final class NavItem extends View {
         r.set(w / 2 - pillW / 2, top, w / 2 + pillW / 2, top + pillH);
         p.setStyle(Paint.Style.FILL);
         if (on) {
+            float f = Fx.pulse(1.6f);
+            p.setStyle(Paint.Style.STROKE);
+            for (int k = 3; k >= 1; k--) {
+                p.setStrokeWidth((2 + 2 * f) * k * d);
+                p.setColor(((int) ((0.35f + 0.65f * f) * 0x78 / k) << 24) | 0x00FF8A10);
+                c.drawRoundRect(r, pillH / 2, pillH / 2, p);
+            }
+            p.setStyle(Paint.Style.FILL);
+            /* filete de energia embaixo do destino atual */
+            p.setColor(0x00000000 | (((int) (120 + 135 * f)) << 24) | 0x00FFB020);
+            c.drawRoundRect(w * 0.18f, h - 3 * d, w * 0.82f, h - d, d, d, p);
+            Fx.next(this);
             p.setColor(0xFF000000);
-            p.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xFFF0392A, 0xFF9C0B0D, Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xFFFF5A26, 0xFFC20E08, Shader.TileMode.CLAMP));
             c.drawRoundRect(r, pillH / 2, pillH / 2, p);
             p.setShader(null);
             p.setStyle(Paint.Style.STROKE);

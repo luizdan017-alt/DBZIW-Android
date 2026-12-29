@@ -287,16 +287,17 @@ final class Widgets {
             shape(body.left, body.top, body.right, body.bottom);
             p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
-            if (highlight) {   /* brilho: tracos cada vez mais largos e transparentes (vale em qualquer Android) */
+            if (highlight) {   /* aura que pulsa: tracos cada vez mais largos e transparentes (vale em qualquer Android) */
+                float f = 0.45f + 0.55f * Fx.pulse(1.6f);
                 for (int k = 3; k >= 1; k--) {
-                    p.setStrokeWidth(Ui.dp(getContext(), 2.6f * k));
-                    p.setColor(((0x55 / k) << 24) | 0x00FFC21A);
+                    p.setStrokeWidth(Ui.dp(getContext(), (2.2f + 1.2f * f) * k));
+                    p.setColor(((int) (f * 0x90 / k) << 24) | 0x00FF9D12);
                     c.drawPath(hex, p);
                 }
             }
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xFF000000);   /* o alfa do brilho nao pode passar para o preenchimento */
-            p.setShader(new LinearGradient(0, body.top, 0, body.bottom, new int[]{red || highlight ? 0xFFE8301F : 0xFFB5140F, 0xFF8E0A0C, 0xFF4E0508},
+            p.setShader(new LinearGradient(0, body.top, 0, body.bottom, new int[]{red || highlight ? 0xFFFF4A22 : 0xFFE0200F, 0xFFC00D0A, 0xFF780406},
                     new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
             c.drawPath(hex, p);
             p.setShader(null);
@@ -309,6 +310,24 @@ final class Widgets {
             p.setColor(highlight ? 0xFFFFE08A : 0xFFD99A1E);
             c.drawPath(hex, p);
 
+            /* brilho no alto, reflexo que passa e, no destaque, faiscas correndo pela borda */
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0x26FFFFFF);
+            c.save();
+            c.clipPath(hex);
+            c.drawRect(body.left, body.top, body.right, body.top + body.height() * 0.36f, p);
+            c.restore();
+            if (isEnabled()) {
+                Fx.shine(c, hex, body, p, highlight ? 2.4f : 5.5f, getTop() * 0.004f + getLeft() * 0.002f, highlight ? 0xB0 : 0x70);
+                if (highlight && Fx.on) {
+                    for (int k = 0; k < 4; k++) {
+                        float u = (Fx.seconds() * 0.22f + k * 0.25f) % 1f, cut = body.height() * 0.34f;
+                        float x = body.left + cut + (body.width() - 2 * cut) * (k % 2 == 0 ? u : 1f - u), y = k % 2 == 0 ? body.top : body.bottom;
+                        Fx.spark(c, p, x, y, Ui.dp(getContext(), 1.8f), 0xFFE9A0, 230);
+                    }
+                }
+                Fx.next(this);
+            }
             p.setStyle(Paint.Style.FILL);
             p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC));
             float size = body.height() * Math.min(textFrac, 0.40f);

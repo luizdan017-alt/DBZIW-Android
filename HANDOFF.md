@@ -43,3 +43,7 @@ Assunto DESCARTADO pelo usuário (27/12/2026): o decodificador foi removido do p
 - DIFFICULTY no menu do app (botão MENU): muda o nível ao vivo, vale na próxima luta.
 - NÃO feito: a opção dentro do menu "Dragon Duel" do próprio jogo (1P VS CPU...). Precisa dos dados da tela na ISO/memória e de teste no jogo.
 - Fontes de driver Mali (PanVK) e PowerVR no catálogo; nunca testadas (aparelho do usuário é Adreno).
+
+## 1.5 (29/12/2026)
+- Áudio engasgando na abertura: log mostrou thread EE saturada (game 93%, idle 0%) pelo vídeo em software (ipu.c ~2,3-2,9 s por intervalo; 5 funções MPEG em code_039.c). Agora ipu.c e code_039 compilados com -O3 (NEON). Ganho no aparelho NÃO medido; medido só a conversão de cor em x86: 5,7x.
+- Launcher com efeitos animados (`Fx.java`), chave "Efeitos animados" em VÍDEO > Avançado.

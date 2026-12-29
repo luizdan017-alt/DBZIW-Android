@@ -84,8 +84,9 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     private void buildUi() {
         land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels;
         applyBars();
+        Fx.on = prefs.getBoolean("fx", true);
         FrameLayout root = new FrameLayout(this);
-        root.addView(new Art.Background(this), new FrameLayout.LayoutParams(-1, -1));
+        root.addView(new Fx.Background(this), new FrameLayout.LayoutParams(-1, -1));
         LinearLayout screen = new LinearLayout(this);
         screen.setOrientation(land ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         root.addView(screen, new FrameLayout.LayoutParams(-1, -1));
@@ -133,7 +134,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             hero.addView(new ArtView(this, 0.62f, 0.22f), new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, 0, 1f);
             ll.topMargin = -dp(18);
-            hero.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
+            hero.addView(logo(), ll);
             hero.addView(playBtn, margins(-1, dp(62), 20, 2));
             View gap = new View(this);
             hero.addView(gap, new LinearLayout.LayoutParams(-1, dp(10)));
@@ -143,10 +144,10 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         } else {
             /* arte de ponta a ponta se desfazendo no fundo; logo; pagina; barra embaixo */
             col.addView(new ArtView(this, 0.66f, 0f), new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(232), dp(96));
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, dp(104));
             ll.gravity = Gravity.CENTER_HORIZONTAL;
             ll.topMargin = -dp(20);
-            col.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), ll);
+            col.addView(logo(), ll);
             col.addView(page, margins(-1, -2, 12, 8));
             screen.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
             screen.addView(nav, new LinearLayout.LayoutParams(-1, dp(66)));
@@ -177,6 +178,15 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         return t;
     }
 
+    /** O logo com os aneis de energia atras. */
+    private View logo() {
+        FrameLayout f = new FrameLayout(this);
+        f.addView(new Fx.Aura(this), new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(236), -1, Gravity.CENTER);
+        f.addView(image("art_logo", ImageView.ScaleType.FIT_CENTER), lp);
+        return f;
+    }
+
     private void showTab(int i) {
         boolean changed = i != tab;
         tab = i;
@@ -202,8 +212,8 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         }
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.rounded(0xE60C1C42, dp(14), 0xFF23427F, dp(1)));
-        card.setPadding(dp(14), dp(14), dp(14), dp(12));
+        card.setBackground(new Fx.Card(this));
+        card.setPadding(dp(16), dp(18), dp(16), dp(16));
         android.util.DisplayMetrics m = getResources().getDisplayMetrics();
         int paneW = land ? (int) ((m.widthPixels - dp(76)) * 0.56f) - dp(48) : m.widthPixels - dp(52);
         int coverW = Math.min(paneW * 68 / 100, dp(236)), coverH = coverW * 1435 / 1000, discD = Math.min(paneW * 66 / 100, dp(226));

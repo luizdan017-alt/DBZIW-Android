@@ -75,8 +75,8 @@ final class SettingsPages {
     private void card(String title, final boolean collapsible) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.rounded(0xE60C1C42, dp(14), 0xFF23427F, dp(1)));
-        card.setPadding(dp(14), dp(4), dp(14), dp(6));
+        card.setBackground(new Fx.Card(context));
+        card.setPadding(dp(18), dp(8), dp(18), dp(10));
         LinearLayout head = new LinearLayout(context);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setMinimumHeight(dp(44));
@@ -333,6 +333,14 @@ final class SettingsPages {
         });
 
         card("Avançado", true);
+        toggle("Efeitos animados do launcher", "Desligue para poupar bateria.", prefs.getBoolean("fx", true), new Choice() {
+            @Override
+            public void chosen(int v) {
+                prefs.edit().putBoolean("fx", v == 1).commit();
+                Fx.on = v == 1;
+                host.reload();
+            }
+        });
         prefToggle("Usar os núcleos rápidos", "Recomendado.", "big_cores", true);
         prefToggle("Vídeos em outro núcleo", "Experimental. Se algo ficar estranho, desligue.", "ipu_thread", false);
         prefToggle("Guardar os shaders compilados", "Evita travadas quando um efeito aparece pela primeira vez.", "shader_cache", true);

@@ -13,7 +13,7 @@ find_input() { local f; for f in "$ROOT/$1" "$ROOT/inputs/$1"; do [ -f "$f" ] &&
 VITA_REPO="https://github.com/arielxflores/DBZ-Infinite-World-Vita.git"
 VITA_COMMIT="679fb72a66a7245ff3d9ede841605bd969c85ad1"   # tag v1.1
 ELF_SHA1="809149383c0052f4968203d49dd1b65b5b887cd8"      # SLUS_218.42 (USA)
-VERSION_CODE=13; VERSION_NAME=1.4
+VERSION_CODE=14; VERSION_NAME=1.5
 JOBS="${JOBS:-$(nproc)}"
 
 echo "::group::Conferencia"
@@ -79,8 +79,14 @@ add() { printf '%s\n%s\n%s\n' "$1" "$OBJ/$(basename "$(dirname "$1")")_$(basenam
 for n in 1 2 3 4; do add "$GENA/vu1_native_p$n.c" -O2; done
 add "$GEN/vu1_rec.c" -O2; add "$GENA/vu1_native.c" -O2
 add "$GEN/vu1_words.c" -O1; add "$GEN/table.c" -O1
-for f in "$GEN"/code_*.c; do add "$f" -O1; done
-for n in main kernel hw gs vif mmi vu0 iop cdimage pad mc cri ams audio padscript movie hle_libc hle_skin hle_mesh wide upload_replace trace tasks plyworker qte tex_patch ux bars cheats hle_skel selftest calltrace ipu; do add "$RT/$n.c" -O1; done
+HOT="$(grep -l -E '^void F_(0028c5f0|00291748|0028d2b8)\(' "$GEN"/code_*.c)"
+[ -n "$HOT" ] || die "nao achei o arquivo gerado do decodificador MPEG"
+for f in "$GEN"/code_*.c; do case " $(echo $HOT) " in *" $f "*) add "$f" -O3 ;; *) add "$f" -O1 ;; esac; done
+echo "decodificador MPEG com -O3: $(echo $HOT | xargs -n1 basename | tr '\n' ' ')"
+for n in main kernel hw gs vif mmi vu0 iop cdimage pad mc cri ams audio padscript movie hle_libc hle_skin hle_mesh wide upload_replace trace tasks plyworker qte tex_patch ux bars cheats hle_skel selftest calltrace; do add "$RT/$n.c" -O1; done
+# Video de abertura: a unidade IPU emulada e o decodificador MPEG do jogo saturavam a thread principal e o som falhava.
+# Com -O1 o clang nao vetoriza os lacos (IDCT, conversao de cor), escritos para virar NEON.
+add "$RT/ipu.c" -O3
 for n in gsref/gs_core gsref/gs_vu1 gsref/gsref_shim; do add "$RT/$n.c" -O2; done
 add "$NAT/iw_ai.c" -O2; add "$NAT/vk/vkcore.c" -O2; add "$NAT/vk/vkselftest.c" -O2
 export CC CFLAGS
