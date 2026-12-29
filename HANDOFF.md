@@ -37,3 +37,9 @@ Assunto DESCARTADO pelo usuário (27/12/2026): o decodificador foi removido do p
 ## Armadilhas
 - Não copiar arquivos antigos por cima de `ci/build.sh` (já apagou uma correção).
 - Em `ci/build.sh` não usar `nm | grep -q` com pipefail.
+
+## 1.4 (28/12/2026)
+- Controle em imagem (art_pad.webp na arte privada), som `res/raw/ui_tap.wav`, capa maior, janela de escolha própria (`Popup.java`).
+- DIFFICULTY no menu do app (botão MENU): muda o nível ao vivo, vale na próxima luta.
+- NÃO feito: a opção dentro do menu "Dragon Duel" do próprio jogo (1P VS CPU...). Precisa dos dados da tela na ISO/memória e de teste no jogo.
+- Fontes de driver Mali (PanVK) e PowerVR no catálogo; nunca testadas (aparelho do usuário é Adreno).

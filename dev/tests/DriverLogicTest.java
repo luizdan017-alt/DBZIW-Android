@@ -95,7 +95,8 @@ public class DriverLogicTest {
         check("releases: so a que tem pacote Android (sem draft, sem so tar.gz)", rels.size() == 1 && rels.get(0).tag.equals("v1") && rels.get(0).date.equals("2026-05-01"));
         check("assets: so .zip/.adpkg https, sem symbols/linux", rels.get(0).assets.size() == 1 && rels.get(0).assets.get(0).name.equals("drv-android.zip"));
         check("sha256 ligado ao pacote", "https://x/drv-android.zip.sha256".equals(rels.get(0).assets.get(0).shaUrl));
-        check("forGpu: Adreno e desconhecida = fontes; Mali = nenhuma", !DriverCatalog.forGpu("Adreno (TM) 610").isEmpty() && !DriverCatalog.forGpu("").isEmpty() && DriverCatalog.forGpu("Mali-G52").isEmpty());
+        check("forGpu: cada GPU so com as suas fontes; outra = nenhuma", DriverCatalog.forGpu("Adreno (TM) 610").size() == 5 && DriverCatalog.forGpu("Mali-G52").size() == 2
+                && DriverCatalog.forGpu("PowerVR Rogue GE8320").size() == 2 && DriverCatalog.forGpu("").size() == 9 && DriverCatalog.forGpu("Xclipse 920").isEmpty());
         check("firstHex le 'hash  arquivo'", DriverDownloader.firstHex("E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  x.zip\n").equals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855") && DriverDownloader.firstHex("curto") == null);
 
         /* rede local */

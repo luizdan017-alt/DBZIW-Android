@@ -13,7 +13,7 @@ find_input() { local f; for f in "$ROOT/$1" "$ROOT/inputs/$1"; do [ -f "$f" ] &&
 VITA_REPO="https://github.com/arielxflores/DBZ-Infinite-World-Vita.git"
 VITA_COMMIT="679fb72a66a7245ff3d9ede841605bd969c85ad1"   # tag v1.1
 ELF_SHA1="809149383c0052f4968203d49dd1b65b5b887cd8"      # SLUS_218.42 (USA)
-VERSION_CODE=12; VERSION_NAME=1.3
+VERSION_CODE=13; VERSION_NAME=1.4
 JOBS="${JOBS:-$(nproc)}"
 
 echo "::group::Conferencia"

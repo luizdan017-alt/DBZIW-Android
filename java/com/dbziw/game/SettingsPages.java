@@ -1,8 +1,6 @@
 package com.dbziw.game;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Paint;
@@ -102,6 +100,7 @@ final class SettingsPages {
                 @Override
                 public void onClick(View v) {
                     boolean show = inner.getVisibility() != View.VISIBLE;
+                    Sfx.tap();
                     inner.setVisibility(show ? View.VISIBLE : View.GONE);
                     chevron.setText(show ? "▲" : "▼");
                 }
@@ -156,6 +155,7 @@ final class SettingsPages {
         s.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(android.widget.CompoundButton b, boolean v) {
+                Sfx.tap();
                 cb.chosen(v ? 1 : 0);
             }
         });
@@ -192,16 +192,15 @@ final class SettingsPages {
         r.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle(title)
-                        .setSingleChoiceItems(labels, at[0], new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int which) {
-                                at[0] = which;
-                                value.setText(labels[which] + "  ▾");
-                                cb.chosen(which);
-                                d.dismiss();
-                            }
-                        }).setNegativeButton("Cancelar", null).show();
+                Sfx.tap();
+                Popup.list(context, title, labels, at[0], new Popup.Pick() {
+                    @Override
+                    public void picked(int which) {
+                        at[0] = which;
+                        value.setText(labels[which] + "  ▾");
+                        cb.chosen(which);
+                    }
+                });
             }
         });
     }
@@ -347,7 +346,15 @@ final class SettingsPages {
 
     private void controls() {
         card("Controles na tela", false);
-        body.addView(new Art.Controller(context), new LinearLayout.LayoutParams(-1, dp(120)));
+        android.graphics.drawable.Drawable pic = Ui.image(context, "art_pad");
+        if (pic != null) {   /* a imagem vem da arte privada; sem ela, o desenho */
+            ImageView iv = new ImageView(context);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setImageDrawable(pic);
+            body.addView(iv, new LinearLayout.LayoutParams(-1, dp(190)));
+        } else {
+            body.addView(new Art.Controller(context), new LinearLayout.LayoutParams(-1, dp(120)));
+        }
         action("EDITAR OS CONTROLES", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -375,14 +382,11 @@ final class SettingsPages {
 
     private void extras() {
         card("Luta", false);
-        final int[] levels = {-1, 0, 3, 7, 11, 15};
-        int at = 0;
-        for (int k = 0; k < levels.length; k++) if (levels[k] == prefs.getInt("cpu_level", -1)) at = k;
-        select("Dificuldade da CPU", "\"Do jogo\" mantém a escolha dos menus. Vale na próxima vez que o jogo iniciar.",
-                new String[]{"Do jogo", "Muito fácil", "Fácil", "Normal", "Difícil", "Máxima"}, at, new Choice() {
+        select("Dificuldade da CPU", "\"Do jogo\" mantém a escolha dos menus. Também muda pelo botão MENU durante o jogo.",
+                Difficulty.LABELS, Difficulty.index(prefs), new Choice() {
                     @Override
                     public void chosen(int idx) {
-                        prefs.edit().putInt("cpu_level", levels[idx]).commit();
+                        prefs.edit().putInt("cpu_level", Difficulty.LEVELS[idx]).commit();
                     }
                 });
         card("Conteúdo e efeitos", false);
@@ -404,6 +408,7 @@ final class SettingsPages {
         col.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Sfx.tap();
                 host.openLink(url);
             }
         });
@@ -447,16 +452,13 @@ final class SettingsPages {
         action("RESTAURAR OPÇÕES DO JOGO", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Restaurar opções")
-                        .setMessage("Voltar exibição, extras e trapaças ao padrão? Os saves não são tocados.")
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
-                                store.resetDefaults();
-                                host.reload();
-                            }
-                        }).show();
+                Popup.confirm(context, "Restaurar opções", "Voltar exibição, extras e trapaças ao padrão? Os saves não são tocados.", "Restaurar", new Runnable() {
+                    @Override
+                    public void run() {
+                        store.resetDefaults();
+                        host.reload();
+                    }
+                });
             }
         });
     }

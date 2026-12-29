@@ -231,6 +231,7 @@ final class Widgets {
                     down = false;
                     invalidate();
                     if (fire) {
+                        Sfx.tap();
                         performClick();
                     }
                     return true;

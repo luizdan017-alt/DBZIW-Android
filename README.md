@@ -69,6 +69,8 @@ Os componentes de terceiros do port estão no `THIRD_PARTY.md` dele.
 ### Bibliotecas e drivers
 - [libadrenotools](https://github.com/bylaws/libadrenotools) e liblinkernsbypass, de **Billy Laws** (BSD-2-Clause; licenças em `native/vkdrv/`).
 - Drivers Turnip (baixados pelo usuário, não distribuídos aqui): [bmdhacks](https://github.com/bmdhacks/armsx2-turnip), [Mr. Purple](https://github.com/MrPurple666/purple-turnip), [StevenMXZ](https://github.com/StevenMXZ/Adreno-Tools-Drivers), [K11MCH1](https://github.com/K11MCH1/AdrenoToolsDrivers) e [The412Banner](https://github.com/The412Banner/Banners-Turnip), sobre o **Mesa Turnip**.
+- Mali (PanVK, baixados pelo usuário): [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk) e [FristOneRR/FristOneRR-Panvk-Driver](https://github.com/FristOneRR/FristOneRR-Panvk-Driver), sobre o **Mesa PanVK**.
+- PowerVR (Mesa, baixados pelo usuário): [JimVulkan/img-pvr](https://github.com/JimVulkan/img-pvr) (Rogue) e [freesilicon/mesa](https://github.com/freesilicon/mesa) (Volcanic).
 
 ### Desenvolvimento
 Adaptação para Android feita com ajuda do Claude (Anthropic).

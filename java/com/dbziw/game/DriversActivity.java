@@ -37,6 +37,7 @@ public class DriversActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Diag.install(this);
+        Sfx.init(this);
         store = new GpuDrivers(getFilesDir());
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
@@ -121,6 +122,10 @@ public class DriversActivity extends Activity {
         progress = null;
         add(text("GPU: " + (gpu.isEmpty() ? "(lendo...)" : gpu), 14f, Ui.AQUA));
         add(text("Estes drivers só valem para o Vulkan (renderizador experimental e teste do Vulkan). O OpenGL ES, padrão, usa sempre o driver do sistema.", 12f, Ui.DIM));
+        String g = gpu.toLowerCase(java.util.Locale.ROOT);
+        if (g.contains("mali") || g.contains("powervr")) {
+            add(text("Drivers abertos para Mali e PowerVR são recentes e experimentais: cada um cobre só alguns chips e versões do Android. Teste o Vulkan antes de jogar.", 12f, Ui.AMBER));
+        }
         GpuDrivers.Driver sel = store.selected();
         add(text("Driver em uso", 15f, Ui.ACCENT));
         add(driverRow(null, sel == null));

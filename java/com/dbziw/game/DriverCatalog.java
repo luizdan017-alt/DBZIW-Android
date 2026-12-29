@@ -46,14 +46,18 @@ final class DriverCatalog {
         }
     }
 
-    enum Family { ADRENO }
+    enum Family { ADRENO, MALI, POWERVR }
 
     enum Source {
         ARMSX2_TURNIP("Turnip (bmdhacks)", "bmdhacks/armsx2-turnip", Family.ADRENO),
         MR_PURPLE("Turnip (MrPurple)", "MrPurple666/purple-turnip", Family.ADRENO),
         STEVEN("Turnip (StevenMXZ)", "StevenMXZ/Adreno-Tools-Drivers", Family.ADRENO),
         KIMCHI("Turnip (K11MCH1)", "K11MCH1/AdrenoToolsDrivers", Family.ADRENO),
-        BANNER("Turnip (The412Banner)", "The412Banner/Banners-Turnip", Family.ADRENO);
+        BANNER("Turnip (The412Banner)", "The412Banner/Banners-Turnip", Family.ADRENO),
+        PANVK_JIM("PanVK Mali (JimVulkan)", "JimVulkan/mali-panvk", Family.MALI),
+        PANVK_FRIST("PanVK Mali (FristOneRR)", "FristOneRR/FristOneRR-Panvk-Driver", Family.MALI),
+        PVR_ROGUE("PowerVR Rogue (JimVulkan)", "JimVulkan/img-pvr", Family.POWERVR),
+        PVR_VOLCANIC("FreePVR Volcanic (FreeSilicon)", "freesilicon/mesa", Family.POWERVR);
 
         final String label, repo;
         final Family family;
@@ -73,18 +77,18 @@ final class DriverCatalog {
     static boolean okName(String n) {
         String l = n.toLowerCase(Locale.ROOT);
         if (!(l.endsWith(".zip") || l.endsWith(".adpkg"))) return false;
+        if (l.contains("armv7") || l.endsWith("icd.zip")) return false;   /* 32 bits e pacotes de Linux nao servem aqui */
         if (l.startsWith("symbols") || l.contains("-linux") || l.contains("wayland") || l.contains("glibc")) return false;
         return true;
     }
 
-    /** As fontes que servem a GPU (a string do OpenGL, ex.: "Adreno (TM) 610"). So ha fontes de Turnip (Adreno); GPU desconhecida: todas;
-     *  outra GPU (Mali etc.): nenhuma, e o jeito e IMPORTAR um .zip. */
+    /** As fontes que servem a GPU (a string do OpenGL, ex.: "Adreno (TM) 610", "Mali-G52", "PowerVR Rogue GE8320").
+     *  GPU ainda desconhecida: todas. Outra GPU: nenhuma (da para IMPORTAR um .zip). */
     static List<Source> forGpu(String gpu) {
         String g = gpu == null ? "" : gpu.toLowerCase(Locale.ROOT);
+        Family want = g.contains("adreno") ? Family.ADRENO : g.contains("mali") ? Family.MALI : g.contains("powervr") ? Family.POWERVR : null;
         List<Source> out = new ArrayList<Source>();
-        if (g.isEmpty() || g.contains("adreno")) {
-            for (Source s : Source.values()) out.add(s);
-        }
+        for (Source s : Source.values()) if (g.isEmpty() || s.family == want) out.add(s);
         return out;
     }
 

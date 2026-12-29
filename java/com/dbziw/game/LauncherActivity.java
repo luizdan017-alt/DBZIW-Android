@@ -49,6 +49,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Diag.install(this);
+        Sfx.init(this);
         prefs = getSharedPreferences("iw", MODE_MULTI_PROCESS);
         if (b != null) tab = b.getInt("tab", 0);
         getWindow().setStatusBarColor(0x00000000);
@@ -98,6 +99,7 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
             tabs[i].setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    Sfx.tap();
                     if (idx != tab) showTab(idx);
                 }
             });
@@ -204,13 +206,13 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         card.setPadding(dp(14), dp(14), dp(14), dp(12));
         android.util.DisplayMetrics m = getResources().getDisplayMetrics();
         int paneW = land ? (int) ((m.widthPixels - dp(76)) * 0.56f) - dp(48) : m.widthPixels - dp(52);
-        int coverW = Math.min(paneW * 52 / 100, dp(170)), coverH = coverW * 1435 / 1000, discD = Math.min(paneW * 58 / 100, dp(188));
+        int coverW = Math.min(paneW * 68 / 100, dp(236)), coverH = coverW * 1435 / 1000, discD = Math.min(paneW * 66 / 100, dp(226));
         FrameLayout art = new FrameLayout(this);
         disc = image("art_disc", ImageView.ScaleType.FIT_CENTER);
         art.addView(disc, new FrameLayout.LayoutParams(discD, discD, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
         art.addView(image("art_cover", ImageView.ScaleType.FIT_CENTER),
                 new FrameLayout.LayoutParams(coverW, coverH, Gravity.LEFT | Gravity.CENTER_VERTICAL));
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Math.min(coverW + discD * 6 / 10, paneW), coverH);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Math.min(coverW + discD / 2, paneW), coverH);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(art, alp);
         statusView = label("", 13, Ui.TEXT);

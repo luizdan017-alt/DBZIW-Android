@@ -34,7 +34,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     private TouchOverlay pad;
     private TextView logView, fpsView;
     private MenuButton menuBtn;
-    private Widgets.GlossyButton doneBtn, fpsToggle;
+    private Widgets.GlossyButton doneBtn, fpsToggle, diffItem;
     private PadEditPanel padPanel;
     private LinearLayout menu;
 
@@ -74,6 +74,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Diag.install(this);
+        Sfx.init(this);
         prefs = getSharedPreferences("iw", MODE_MULTI_PROCESS);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
@@ -181,13 +182,30 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                 applyFpsVisibility();
             }
         });
+        diffItem = addMenuItem(card, "", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Popup.list(GameActivity.this, "Difficulty", Difficulty.LABELS, Difficulty.index(prefs), new Popup.Pick() {
+                    @Override
+                    public void picked(int idx) {
+                        prefs.edit().putInt("cpu_level", Difficulty.LEVELS[idx]).commit();
+                        if (nativeOk) Native.setCpuLevel(Difficulty.LEVELS[idx]);
+                        updateDiffItem();
+                        Toast.makeText(GameActivity.this, "Vale a partir da próxima luta.", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+        updateDiffItem();
         addMenuItem(card, "SAIR PARA O LAUNCHER", false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
-        menu.addView(card, new LinearLayout.LayoutParams((int) Ui.dp(this, 380), -2));
+        android.widget.ScrollView menuScroll = new android.widget.ScrollView(this);   /* cinco itens: rola em tela baixa */
+        menuScroll.addView(card);
+        menu.addView(menuScroll, new LinearLayout.LayoutParams((int) Ui.dp(this, 380), -2));
         root.addView(menu, new FrameLayout.LayoutParams(-1, -1));
         updateFpsToggle();
 
@@ -243,6 +261,10 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     /* ---------------------------------------------------------------- menu de pausa */
+    private void updateDiffItem() {
+        diffItem.setLabel("DIFFICULTY: " + Difficulty.LABELS[Difficulty.index(prefs)].toUpperCase());
+    }
+
     private void openMenu() {
         if (menuOpen) return;
         menuOpen = true;
