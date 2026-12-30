@@ -11,7 +11,6 @@ import android.os.Handler;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import android.view.Gravity;
-import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -37,6 +36,9 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     private Widgets.GlossyButton doneBtn, fpsToggle, diffItem;
     private PadEditPanel padPanel;
     private LinearLayout menu;
+    private MeterView meter;
+    private Widgets.GlossyButton meterToggle;
+    private ControllerInput controllers;
 
     private boolean nativeOk, surfaceReady, discReady, started;
     private boolean menuOpen, editing;
@@ -117,6 +119,17 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         lp.topMargin = 56;
         root.addView(logView, lp);
 
+        meter = new MeterView(this, prefs);
+        meter.setVisibility(View.GONE);
+        root.addView(meter, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
+
+        controllers = new ControllerInput(this, prefs, new Runnable() {
+            @Override
+            public void run() {
+                gamepadUsed();
+            }
+        });
+
         menuBtn = new MenuButton(this, prefs, new Runnable() {
             @Override
             public void run() {
@@ -182,6 +195,33 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                 applyFpsVisibility();
             }
         });
+        meterToggle = addMenuItem(card, "", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.edit().putBoolean("show_meter", !prefs.getBoolean("show_meter", false)).commit();
+                applyMeter();
+            }
+        });
+        addMenuItem(card, "TAMANHO DO MEDIDOR", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final int[] pct = {60, 80, 100, 130, 160, 200};
+                String[] labels = new String[pct.length];
+                int cur = 0;
+                for (int i = 0; i < pct.length; i++) {
+                    labels[i] = pct[i] + "%";
+                    if (Math.abs(pct[i] / 100f - meter.meterScale()) < Math.abs(pct[cur] / 100f - meter.meterScale())) cur = i;
+                }
+                Popup.list(GameActivity.this, "Medidor", labels, cur, new Popup.Pick() {
+                    @Override
+                    public void picked(int idx) {
+                        meter.setMeterScale(pct[idx] / 100f);
+                        meter.saveScale();
+                    }
+                });
+            }
+        });
+        applyMeter();
         diffItem = addMenuItem(card, "", false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -203,7 +243,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                 finish();
             }
         });
-        android.widget.ScrollView menuScroll = new android.widget.ScrollView(this);   /* cinco itens: rola em tela baixa */
+        android.widget.ScrollView menuScroll = new android.widget.ScrollView(this);   /* varios itens: rola em tela baixa */
         menuScroll.addView(card);
         menu.addView(menuScroll, new LinearLayout.LayoutParams((int) Ui.dp(this, 380), -2));
         root.addView(menu, new FrameLayout.LayoutParams(-1, -1));
@@ -283,6 +323,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         menu.setVisibility(View.GONE);
         menuBtn.setVisibility(View.GONE);
         doneBtn.setVisibility(View.VISIBLE);
+        meter.setVisibility(View.GONE);
         pad.setEdit(true);
         padPanel.refresh();
         padPanel.setVisibility(View.VISIBLE);
@@ -294,6 +335,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         padPanel.setVisibility(View.GONE);
         doneBtn.setVisibility(View.GONE);
         menuBtn.setVisibility(View.VISIBLE);
+        applyMeter();
         closeMenu();
     }
 
@@ -418,12 +460,14 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (controllers != null) controllers.close();
         if (isFinishing()) Process.killProcess(Process.myPid());   /* as threads do jogo nao terminam sozinhas */
     }
 
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
+        if (!focus && controllers != null) controllers.release();
         if (focus) {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -433,70 +477,37 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     /* ---------------------------------------------------------------- controle fisico (Bluetooth / USB) */
-    private static int keyBit(int code) {
-        switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP: return PadState.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return PadState.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return PadState.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return PadState.RIGHT;
-            case KeyEvent.KEYCODE_BUTTON_A: return PadState.CROSS;
-            case KeyEvent.KEYCODE_BUTTON_B: return PadState.CIRCLE;
-            case KeyEvent.KEYCODE_BUTTON_X: return PadState.SQUARE;
-            case KeyEvent.KEYCODE_BUTTON_Y: return PadState.TRIANGLE;
-            case KeyEvent.KEYCODE_BUTTON_L1: return PadState.L1;
-            case KeyEvent.KEYCODE_BUTTON_R1: return PadState.R1;
-            case KeyEvent.KEYCODE_BUTTON_L2: return PadState.L2;
-            case KeyEvent.KEYCODE_BUTTON_R2: return PadState.R2;
-            case KeyEvent.KEYCODE_BUTTON_START: return PadState.START;
-            case KeyEvent.KEYCODE_BUTTON_SELECT: return PadState.SELECT;
-            case KeyEvent.KEYCODE_BUTTON_THUMBL: return PadState.L3;
-            case KeyEvent.KEYCODE_BUTTON_THUMBR: return PadState.R3;
-            default: return 0;
-        }
-    }
-
     private void gamepadUsed() {
         if (prefs.getBoolean("auto_hide", true)) pad.setHidden(true);
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        int bit = keyBit(e.getKeyCode());
-        int src = e.getSource();
-        if (bit != 0 && (src & (InputDevice.SOURCE_GAMEPAD | InputDevice.SOURCE_DPAD | InputDevice.SOURCE_JOYSTICK)) != 0) {
-            if (e.getRepeatCount() == 0) {
-                PadState.setPhysKey(bit, e.getAction() == KeyEvent.ACTION_DOWN);
-                if (e.getAction() == KeyEvent.ACTION_DOWN) gamepadUsed();
-            }
-            return true;
-        }
-        return super.dispatchKeyEvent(e);
-    }
-
-    private static int axis(float v) {
-        if (Math.abs(v) < 0.15f) return 128;
-        return Math.max(0, Math.min(255, 128 + Math.round(v * 127f)));
+        return (controllers != null && controllers.key(e)) || super.dispatchKeyEvent(e);
     }
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent e) {
-        if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) != 0 && e.getAction() == MotionEvent.ACTION_MOVE) {
-            float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
-            int hat = 0;
-            if (hx > 0.5f) hat |= PadState.RIGHT;
-            if (hx < -0.5f) hat |= PadState.LEFT;
-            if (hy > 0.5f) hat |= PadState.DOWN;
-            if (hy < -0.5f) hat |= PadState.UP;
-            float lt = Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE));
-            float rt = Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS));
-            if (lt > 0.5f) hat |= PadState.L2;
-            if (rt > 0.5f) hat |= PadState.R2;
-            int lx = axis(e.getAxisValue(MotionEvent.AXIS_X)), ly = axis(e.getAxisValue(MotionEvent.AXIS_Y));
-            int rx = axis(e.getAxisValue(MotionEvent.AXIS_Z)), ry = axis(e.getAxisValue(MotionEvent.AXIS_RZ));
-            PadState.setPhysAxes(hat, lx, ly, rx, ry);
-            if (hat != 0 || lx != 128 || ly != 128 || rx != 128 || ry != 128) gamepadUsed();
-            return true;
-        }
-        return super.dispatchGenericMotionEvent(e);
+        return (controllers != null && controllers.motion(e)) || super.dispatchGenericMotionEvent(e);
+    }
+
+    /* ---------------------------------------------------------------- medidor */
+    private void applyMeter() {
+        boolean on = prefs.getBoolean("show_meter", false);
+        meter.setVisibility(on && !editing ? View.VISIBLE : View.GONE);
+        if (on) meter.start(); else meter.stop();
+        meterToggle.setLabel(on ? "MEDIDOR: LIGADO" : "MEDIDOR: DESLIGADO");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (meter != null) applyMeter();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (meter != null) meter.stop();
     }
 }

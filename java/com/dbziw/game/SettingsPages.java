@@ -36,6 +36,8 @@ final class SettingsPages {
 
         void editControls();
 
+        void mapControls();
+
         void openLink(String url);
     }
 
@@ -370,6 +372,15 @@ final class SettingsPages {
             }
         });
         note("Arraste cada botão e escolha tamanho, transparência e quais aparecem.");
+
+        card("Controle físico", false);
+        action("MAPEAMENTO DOS BOTÕES", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                host.mapControls();
+            }
+        });
+        note("USB ou Bluetooth. Cada controle guarda o seu mapeamento; vale ao iniciar o jogo.");
 
         card("Aparência", false);
         slider("Transparência geral", "pad_opacity", 10, 100, 55, "%");

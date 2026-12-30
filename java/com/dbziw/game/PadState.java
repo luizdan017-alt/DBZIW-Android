@@ -7,7 +7,7 @@ public final class PadState {
     public static final int SELECT = 0x0100, L3 = 0x0200, R3 = 0x0400, START = 0x0800;
     public static final int UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000;
 
-    private static int touchBtn, physBtn, hatBtn;
+    private static int touchBtn, physBtn;
     private static int tLx = 128, tLy = 128, tRx = 128, tRy = 128;
     private static int pLx = 128, pLy = 128, pRx = 128, pRy = 128;
     private static int lastB = -1, lastRx = -1, lastRy = -1, lastLx = -1, lastLy = -1;
@@ -28,13 +28,9 @@ public final class PadState {
         push();
     }
 
-    public static synchronized void setPhysKey(int bit, boolean down) {
-        if (down) physBtn |= bit; else physBtn &= ~bit;
-        push();
-    }
-
-    public static synchronized void setPhysAxes(int hat, int lx, int ly, int rx, int ry) {
-        hatBtn = hat;
+    /** Controle fisico: botoes e os dois analogicos ja mapeados. */
+    public static synchronized void setPhys(int buttons, int lx, int ly, int rx, int ry) {
+        physBtn = buttons;
         pLx = lx;
         pLy = ly;
         pRx = rx;
@@ -47,7 +43,7 @@ public final class PadState {
     }
 
     private static void push() {
-        int b = touchBtn | physBtn | hatBtn;
+        int b = touchBtn | physBtn;
         int lx = centered(pLx) ? tLx : pLx;
         int ly = centered(pLy) ? tLy : pLy;
         int rx = centered(pRx) ? tRx : pRx;

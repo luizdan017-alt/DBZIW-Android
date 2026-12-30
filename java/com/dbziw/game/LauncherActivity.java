@@ -220,7 +220,15 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
         FrameLayout art = new FrameLayout(this);
         disc = image("art_disc", ImageView.ScaleType.FIT_CENTER);
         art.addView(disc, new FrameLayout.LayoutParams(discD, discD, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
-        art.addView(image("art_cover", ImageView.ScaleType.FIT_CENTER),
+        ImageView cover = image("art_cover", ImageView.ScaleType.FIT_CENTER);
+        cover.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(16));
+            }
+        });
+        cover.setClipToOutline(true);
+        art.addView(cover,
                 new FrameLayout.LayoutParams(coverW, coverH, Gravity.LEFT | Gravity.CENTER_VERTICAL));
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Math.min(coverW + discD / 2, paneW), coverH);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -375,6 +383,11 @@ public class LauncherActivity extends Activity implements SettingsPages.Host {
     @Override
     public void editControls() {
         startActivity(new Intent(this, ControlsEditorActivity.class));
+    }
+
+    @Override
+    public void mapControls() {
+        startActivity(new Intent(this, MappingActivity.class));
     }
 
     @Override
