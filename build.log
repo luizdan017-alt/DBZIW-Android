@@ -1,0 +1,775 @@
+::group::Conferencia
+NDK /usr/local/lib/android/sdk/ndk/30.0.16248370 | build-tools /usr/local/lib/android/sdk/build-tools/37.0.0 | /usr/local/lib/android/sdk/platforms/android-37.2/android.jar
+::endgroup::
+::group::Runtime do port (v1.1)
+::endgroup::
+::group::Gerar o codigo do jogo (gen-usa)
+functions extended over their switch cases: 33
+functions extended over the pieces of the map their branches reach: 1130
+functions 12727 (entries added 828), files 64, jump tables 550, unresolved jr 282, missing targets 0
+  cs elide no: HLE or unknown call 225
+  cs elide no: branch out 6
+  cs elide no: callees read or change them 981
+  cs elide no: calls into itself 1
+  cs elide no: fp set otherwise 127
+  cs elide no: fp set two ways 1
+  cs elide no: frame address taken at the save area 770
+  cs elide no: frame address taken otherwise 38
+  cs elide no: indirect call, system call or jump 890
+  cs elide no: no saved registers 4661
+  cs elide no: returns without straight-line restores 131
+  cs elide no: slots not one offset and width 982
+  cs elide no: slots touched otherwise or upper halves written 4
+  cs elide no: tail jump 1321
+  cs elide: functions 3470
+  cs elide: functions that may change ra for their caller 8503
+  cs elide: registers 8617
+  cs: functions changing saved registers 1549
+  cs: functions reading saved registers 2661
+  cs: rounds 7
+  mmi:paddh 80
+  mmi:paddsh 192
+  mmi:pcgth 6
+  mmi:pcpyh 3
+  mmi:pextlb 36
+  mmi:pextub 18
+  mmi:pmaxh 144
+  mmi:pmfhl 5
+  mmi:pminh 144
+  mmi:ppacb 72
+  mmi:psubb 14
+  mmi:psubw 6
+  mmi:qfsrv 42
+  rw: functions touching fewer than all caller-saved registers 5199
+  rw: rounds 10
+  sx: functions returning a sign-extended v0 5110
+  sx: rounds 8
+unresolved jr: Evt_InitEntryByType@1bb5f4 DispatchJumpTable_4494f0@1bbfe4 Battle_KiBlastReleaseDispatch@1d0114 gap_001d6220@1d623c gap_001d6220@1d6268 gap_001d6220+30@1d6268 EffectCmd_Spawn10@1d6490 EffectCmd_Spawn6NoRot@1d64b0 EffectCmd_Spawn5@1d64d0 gap_001f91c0@1f91e4 gap_001fb6b0@1fb6c4 ShakeyCameraLink@20042c SuperSaiyanShading2_@20873c gap_0020a340+10@20a33c Battle_SwitchToState@2207fc LoadWaitEnd_Player_CPUControlsLink@2291ec GlobalPointer__Gameplay__Ultimate_SpecialGrab_GrabHitboxesLink@23f2cc Anim_ProcessEventTrack+8c@23f434 EffectCmd_BillboardStatic@2f6dd8 EffectCmd_BillboardBone@2f6dfc EffectCmd_BillboardBone_T1d@2f6e2c EffectCmd_Amo_T1e@2f6e54 EffectCmd_BillboardMatrix_T1c@2f6e74 EffectCmd_BillboardStatic_T1b@2f6e94 EffectCmd_BillboardMatrix_T21@2f6f38 EffectCmd_AmoDynamicType@2f6f5c Cmd_EmitOp0E@2f6f88 Cmd_EmitOp0A@2f6fa8 Cmd_EmitOp0C@2f6fc8 Cmd_EmitOp06@2f6fe4 Cmd_EmitOp2A@2f70c4 Cmd_EmitOp24@2f70e4 Cmd_EmitOp23@2f7104 Cmd_EmitOp22@2f7124 Cmd_EmitOp21@2f7144 Cmd_EmitOp20@2f7168 Cmd_EmitOp1F@2f7184 Cmd_EmitOp1E@2f71a4 Cmd_EmitOp16@2f71c4 Cmd_EmitOp29@2f71e4
+74 programs compiled, 0 not; 33 instructions make MAC flags someone reads; 108 of 289 entries in functions of their own
+c84298bb entry 264 branches () not native: address from data
+8c59103e entry 8 branches (False,) native (4 slots, period 3, peeled 0 + 0, 6 fixed stores, 3 live registers)
+8c59103e entry 8 branches (False,) homogeneous fast path, layout 4123
+8c59103e entry 8 branches (True,) native (4 slots, period 1, peeled 2 + 0, 7 fixed stores, 2 live registers)
+8c59103e entry 8 branches (True,) homogeneous fast path, layout 4123
+8c59103e entry 84 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+8c59103e entry 84 branches () homogeneous fast path, layout 4123
+8c59103e entry 84 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+8c59103e entry 84 branches () homogeneous fast path, layout 4123
+8c59103e entry 84 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+8c59103e entry 84 branches () homogeneous fast path, layout 4123
+8c59103e entry 84 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+8c59103e entry 84 branches () homogeneous fast path, layout 4123
+8c59103e entry 163 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+8c59103e entry 163 branches () homogeneous fast path, layout 4123
+19b3e9d3 entry 8 branches (False,) native (4 slots, period 3, peeled 0 + 0, 7 fixed stores, 2 live registers)
+19b3e9d3 entry 8 branches (False,) homogeneous fast path, layout 4123
+19b3e9d3 entry 8 branches (True,) native (4 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+19b3e9d3 entry 8 branches (True,) homogeneous fast path, layout 4123
+19b3e9d3 entry 83 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+19b3e9d3 entry 83 branches () homogeneous fast path, layout 4123
+19b3e9d3 entry 83 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+19b3e9d3 entry 83 branches () homogeneous fast path, layout 4123
+19b3e9d3 entry 83 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+19b3e9d3 entry 83 branches () homogeneous fast path, layout 4123
+19b3e9d3 entry 83 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+19b3e9d3 entry 83 branches () homogeneous fast path, layout 4123
+19b3e9d3 entry 160 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+19b3e9d3 entry 160 branches () homogeneous fast path, layout 4123
+ec3fc65b entry 8 branches () not native: too many batch-level branches
+ec3fc65b entry 93 branches () not native: too many batch-level branches
+ec3fc65b entry 179 branches () not native: too many batch-level branches
+10bf203d entry 8 branches (False,) not native: no vertex pattern
+10bf203d entry 8 branches (True,) not native: no vertex pattern
+10bf203d entry 69 branches () not native: no vertex pattern
+10bf203d entry 127 branches () not native: no vertex pattern
+53662e10 entry 8 branches (False,) not native: no vertex pattern
+53662e10 entry 8 branches (True,) not native: no vertex pattern
+53662e10 entry 69 branches () not native: no vertex pattern
+53662e10 entry 127 branches () not native: no vertex pattern
+b3cf1c5d entry 8 branches (False,) not native: no vertex pattern
+b3cf1c5d entry 8 branches (True,) not native: no vertex pattern
+b3cf1c5d entry 71 branches () not native: no vertex pattern
+b3cf1c5d entry 132 branches () not native: no vertex pattern
+700c069a entry 8 branches (False,) not native: no vertex pattern
+700c069a entry 8 branches (True,) not native: no vertex pattern
+700c069a entry 71 branches () not native: no vertex pattern
+700c069a entry 132 branches () not native: no vertex pattern
+e4f8c934 entry 8 branches () not native: too many batch-level branches
+e4f8c934 entry 97 branches () not native: too many batch-level branches
+e4f8c934 entry 186 branches () not native: too many batch-level branches
+983f2c16 entry 8 branches () not native: too many batch-level branches
+983f2c16 entry 94 branches () not native: too many batch-level branches
+983f2c16 entry 180 branches () not native: too many batch-level branches
+c9908322 entry 8 branches () not native: too many batch-level branches
+c9908322 entry 91 branches () not native: too many batch-level branches
+c9908322 entry 174 branches () not native: too many batch-level branches
+1038af04 entry 8 branches () not native: too many batch-level branches
+1038af04 entry 94 branches () not native: too many batch-level branches
+1038af04 entry 180 branches () not native: too many batch-level branches
+c2175586 entry 8 branches () not native: too many batch-level branches
+c2175586 entry 95 branches () not native: too many batch-level branches
+c2175586 entry 181 branches () not native: too many batch-level branches
+0755227b entry 8 branches () not native: too many batch-level branches
+0755227b entry 91 branches () not native: too many batch-level branches
+0755227b entry 174 branches () not native: too many batch-level branches
+0e69fdbb entry 8 branches () not native: too many batch-level branches
+0e69fdbb entry 95 branches () not native: too many batch-level branches
+0e69fdbb entry 182 branches () not native: too many batch-level branches
+55316529 entry 8 branches () not native: fixed stores differ
+55316529 entry 54 branches () not native: fixed stores differ
+2fb7abf6 entry 8 branches () not native: fixed stores differ
+2fb7abf6 entry 61 branches () not native: fixed stores differ
+f873fcab entry 8 vertex data 2 quadwords a vertex, the packet 2
+f873fcab entry 8 branches () native (2 slots, period 1, peeled 0 + 0, 3 fixed stores, 1 live registers)
+f873fcab entry 8 branches () homogeneous fast path, layout 412
+f873fcab entry 54 vertex data 2 quadwords a vertex, the packet 2
+f873fcab entry 54 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 0 live registers)
+f873fcab entry 54 branches () homogeneous fast path, layout 412
+fc91f384 entry 8 branches () not native: fixed stores differ
+fc91f384 entry 61 branches () not native: fixed stores differ
+aadfb280 entry 8 vertex data 2 quadwords a vertex, the packet 2
+aadfb280 entry 8 branches (False,) not native: live vi13 affine
+aadfb280 entry 8 branches (True,) native (2 slots, period 1, peeled 1 + 0, 8 fixed stores, 3 live registers)
+aadfb280 entry 8 branches (True,) homogeneous fast path, layout 412
+aadfb280 entry 70 vertex data 2 quadwords a vertex, the packet 2
+aadfb280 entry 70 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+aadfb280 entry 70 branches () homogeneous fast path, layout 412
+aadfb280 entry 160 vertex data 2 quadwords a vertex, the packet 2
+aadfb280 entry 160 branches () native (2 slots, period 1, peeled 1 + 0, 3 fixed stores, 1 live registers)
+aadfb280 entry 160 branches () homogeneous fast path, layout 412
+aee1f9f3 entry 8 branches (False,) not native: no vertex pattern
+aee1f9f3 entry 8 branches (True,) not native: no vertex pattern
+aee1f9f3 entry 70 branches () not native: too many batch-level branches
+aee1f9f3 entry 160 branches () not native: no vertex pattern
+7fe5fa5a entry 8 branches (False,) not native: no vertex pattern
+7fe5fa5a entry 8 branches (True,) not native: no vertex pattern
+7fe5fa5a entry 73 branches () not native: too many batch-level branches
+7fe5fa5a entry 166 branches () not native: no vertex pattern
+80962b4b entry 8 branches (False,) not native: no vertex pattern
+80962b4b entry 8 branches (True,) not native: no vertex pattern
+80962b4b entry 73 branches () not native: too many batch-level branches
+80962b4b entry 166 branches () not native: no vertex pattern
+4ff473ec entry 8 branches (False,) not native: no vertex pattern
+4ff473ec entry 8 branches (True,) not native: no vertex pattern
+4ff473ec entry 93 branches () not native: too many batch-level branches
+4ff473ec entry 180 branches () not native: no vertex pattern
+9f697b04 entry 8 branches (False,) not native: no vertex pattern
+9f697b04 entry 8 branches (True,) not native: no vertex pattern
+9f697b04 entry 84 branches () not native: too many batch-level branches
+9f697b04 entry 162 branches () not native: no vertex pattern
+d2fc04d0 entry 8 branches (False,) not native: no vertex pattern
+d2fc04d0 entry 8 branches (True,) not native: no vertex pattern
+d2fc04d0 entry 87 branches () not native: too many batch-level branches
+d2fc04d0 entry 168 branches () not native: no vertex pattern
+b9e7c3f5 entry 8 vertex data 2 quadwords a vertex, the packet 2
+b9e7c3f5 entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 7 fixed stores, 3 live registers)
+b9e7c3f5 entry 8 branches (False,) homogeneous fast path, layout 412
+b9e7c3f5 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+b9e7c3f5 entry 8 branches (True,) homogeneous fast path, layout 412
+b9e7c3f5 entry 86 vertex data 2 quadwords a vertex, the packet 2
+b9e7c3f5 entry 86 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+b9e7c3f5 entry 86 branches () homogeneous fast path, layout 412
+b9e7c3f5 entry 86 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+b9e7c3f5 entry 86 branches () homogeneous fast path, layout 412
+b9e7c3f5 entry 86 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+b9e7c3f5 entry 86 branches () homogeneous fast path, layout 412
+b9e7c3f5 entry 86 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+b9e7c3f5 entry 86 branches () homogeneous fast path, layout 412
+b9e7c3f5 entry 166 vertex data 2 quadwords a vertex, the packet 2
+b9e7c3f5 entry 166 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+b9e7c3f5 entry 166 branches () homogeneous fast path, layout 412
+c01e53e3 entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 7 fixed stores, 3 live registers)
+c01e53e3 entry 8 branches (False,) homogeneous fast path, layout 4123
+c01e53e3 entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+c01e53e3 entry 8 branches (True,) homogeneous fast path, layout 4123
+c01e53e3 entry 87 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+c01e53e3 entry 87 branches () homogeneous fast path, layout 4123
+c01e53e3 entry 87 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+c01e53e3 entry 87 branches () homogeneous fast path, layout 4123
+c01e53e3 entry 87 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+c01e53e3 entry 87 branches () homogeneous fast path, layout 4123
+c01e53e3 entry 87 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+c01e53e3 entry 87 branches () homogeneous fast path, layout 4123
+c01e53e3 entry 168 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+c01e53e3 entry 168 branches () homogeneous fast path, layout 4123
+d1b57135 entry 8 vertex data 3 quadwords a vertex, the packet 2
+d1b57135 entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 7 fixed stores, 3 live registers)
+d1b57135 entry 8 branches (False,) homogeneous fast path, layout 412
+d1b57135 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+d1b57135 entry 8 branches (True,) homogeneous fast path, layout 412
+d1b57135 entry 87 vertex data 3 quadwords a vertex, the packet 2
+d1b57135 entry 87 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+d1b57135 entry 87 branches () homogeneous fast path, layout 412
+d1b57135 entry 87 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d1b57135 entry 87 branches () homogeneous fast path, layout 412
+d1b57135 entry 87 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d1b57135 entry 87 branches () homogeneous fast path, layout 412
+d1b57135 entry 87 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+d1b57135 entry 87 branches () homogeneous fast path, layout 412
+d1b57135 entry 168 vertex data 3 quadwords a vertex, the packet 2
+d1b57135 entry 168 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+d1b57135 entry 168 branches () homogeneous fast path, layout 412
+07a9585e entry 8 branches (False,) not native: no vertex pattern
+07a9585e entry 8 branches (True,) not native: no vertex pattern
+07a9585e entry 76 branches () not native: too many batch-level branches
+07a9585e entry 147 branches () not native: no vertex pattern
+37c5b17a entry 8 vertex data 2 quadwords a vertex, the packet 2
+37c5b17a entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 6 fixed stores, 5 live registers)
+37c5b17a entry 8 branches (False,) homogeneous fast path, layout 412
+37c5b17a entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+37c5b17a entry 8 branches (True,) homogeneous fast path, layout 412
+37c5b17a entry 76 vertex data 2 quadwords a vertex, the packet 2
+37c5b17a entry 76 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 2 live registers)
+37c5b17a entry 76 branches () homogeneous fast path, layout 412
+37c5b17a entry 76 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+37c5b17a entry 76 branches () homogeneous fast path, layout 412
+37c5b17a entry 76 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+37c5b17a entry 76 branches () homogeneous fast path, layout 412
+37c5b17a entry 76 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 3 live registers)
+37c5b17a entry 76 branches () homogeneous fast path, layout 412
+37c5b17a entry 147 vertex data 2 quadwords a vertex, the packet 2
+37c5b17a entry 147 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+37c5b17a entry 147 branches () homogeneous fast path, layout 412
+00d52cbe entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 5 live registers)
+00d52cbe entry 8 branches (False,) homogeneous fast path, layout 4123
+00d52cbe entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 4 live registers)
+00d52cbe entry 8 branches (True,) homogeneous fast path, layout 4123
+00d52cbe entry 76 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 2 live registers)
+00d52cbe entry 76 branches () homogeneous fast path, layout 4123
+00d52cbe entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+00d52cbe entry 76 branches () homogeneous fast path, layout 4123
+00d52cbe entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+00d52cbe entry 76 branches () homogeneous fast path, layout 4123
+00d52cbe entry 76 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 3 live registers)
+00d52cbe entry 76 branches () homogeneous fast path, layout 4123
+00d52cbe entry 148 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 3 live registers)
+00d52cbe entry 148 branches () homogeneous fast path, layout 4123
+719e79da entry 8 vertex data 2 quadwords a vertex, the packet 3
+719e79da entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 5 live registers)
+719e79da entry 8 branches (False,) homogeneous fast path, layout 4123
+719e79da entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 4 live registers)
+719e79da entry 8 branches (True,) homogeneous fast path, layout 4123
+719e79da entry 76 vertex data 2 quadwords a vertex, the packet 3
+719e79da entry 76 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 2 live registers)
+719e79da entry 76 branches () homogeneous fast path, layout 4123
+719e79da entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+719e79da entry 76 branches () homogeneous fast path, layout 4123
+719e79da entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+719e79da entry 76 branches () homogeneous fast path, layout 4123
+719e79da entry 76 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 3 live registers)
+719e79da entry 76 branches () homogeneous fast path, layout 4123
+719e79da entry 147 vertex data 2 quadwords a vertex, the packet 3
+719e79da entry 147 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 3 live registers)
+719e79da entry 147 branches () homogeneous fast path, layout 4123
+67af5b69 entry 8 vertex data 2 quadwords a vertex, the packet 2
+67af5b69 entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+67af5b69 entry 8 branches (False,) homogeneous fast path, layout 412
+67af5b69 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+67af5b69 entry 8 branches (True,) homogeneous fast path, layout 412
+67af5b69 entry 78 vertex data 2 quadwords a vertex, the packet 2
+67af5b69 entry 78 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+67af5b69 entry 78 branches () homogeneous fast path, layout 412
+67af5b69 entry 78 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+67af5b69 entry 78 branches () homogeneous fast path, layout 412
+67af5b69 entry 78 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+67af5b69 entry 78 branches () homogeneous fast path, layout 412
+67af5b69 entry 78 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+67af5b69 entry 78 branches () homogeneous fast path, layout 412
+67af5b69 entry 149 vertex data 2 quadwords a vertex, the packet 2
+67af5b69 entry 149 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+67af5b69 entry 149 branches () homogeneous fast path, layout 412
+15b82280 entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+15b82280 entry 8 branches (False,) homogeneous fast path, layout 4123
+15b82280 entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+15b82280 entry 8 branches (True,) homogeneous fast path, layout 4123
+15b82280 entry 78 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+15b82280 entry 78 branches () homogeneous fast path, layout 4123
+15b82280 entry 78 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+15b82280 entry 78 branches () homogeneous fast path, layout 4123
+15b82280 entry 78 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+15b82280 entry 78 branches () homogeneous fast path, layout 4123
+15b82280 entry 78 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+15b82280 entry 78 branches () homogeneous fast path, layout 4123
+15b82280 entry 152 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+15b82280 entry 152 branches () homogeneous fast path, layout 4123
+a20f773e entry 8 vertex data 3 quadwords a vertex, the packet 2
+a20f773e entry 8 branches (False,) native (2 slots, period 3, peeled 3 + 0, 6 fixed stores, 4 live registers)
+a20f773e entry 8 branches (False,) homogeneous fast path, layout 412
+a20f773e entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+a20f773e entry 8 branches (True,) homogeneous fast path, layout 412
+a20f773e entry 78 vertex data 3 quadwords a vertex, the packet 2
+a20f773e entry 78 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a20f773e entry 78 branches () homogeneous fast path, layout 412
+a20f773e entry 78 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a20f773e entry 78 branches () homogeneous fast path, layout 412
+a20f773e entry 78 branches () native (2 slots, period 1, peeled 1 + 0, 1 fixed stores, 2 live registers)
+a20f773e entry 78 branches () homogeneous fast path, layout 412
+a20f773e entry 149 vertex data 3 quadwords a vertex, the packet 2
+a20f773e entry 149 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+a20f773e entry 149 branches () homogeneous fast path, layout 412
+b498f180 entry 8 vertex data 2 quadwords a vertex, the packet 2
+b498f180 entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 7 fixed stores, 2 live registers)
+b498f180 entry 8 branches (False,) homogeneous fast path, layout 412
+b498f180 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 8 fixed stores, 1 live registers)
+b498f180 entry 8 branches (True,) homogeneous fast path, layout 412
+b498f180 entry 85 vertex data 2 quadwords a vertex, the packet 2
+b498f180 entry 85 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+b498f180 entry 85 branches () homogeneous fast path, layout 412
+b498f180 entry 85 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+b498f180 entry 85 branches () homogeneous fast path, layout 412
+b498f180 entry 85 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+b498f180 entry 85 branches () homogeneous fast path, layout 412
+b498f180 entry 85 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+b498f180 entry 85 branches () homogeneous fast path, layout 412
+b498f180 entry 164 vertex data 2 quadwords a vertex, the packet 2
+b498f180 entry 164 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 0 live registers)
+b498f180 entry 164 branches () homogeneous fast path, layout 412
+d41610d7 entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 7 fixed stores, 3 live registers)
+d41610d7 entry 8 branches (False,) homogeneous fast path, layout 4123
+d41610d7 entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+d41610d7 entry 8 branches (True,) homogeneous fast path, layout 4123
+d41610d7 entry 86 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+d41610d7 entry 86 branches () homogeneous fast path, layout 4123
+d41610d7 entry 86 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d41610d7 entry 86 branches () homogeneous fast path, layout 4123
+d41610d7 entry 86 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d41610d7 entry 86 branches () homogeneous fast path, layout 4123
+d41610d7 entry 86 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+d41610d7 entry 86 branches () homogeneous fast path, layout 4123
+d41610d7 entry 166 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+d41610d7 entry 166 branches () homogeneous fast path, layout 4123
+23de63ee entry 8 vertex data 3 quadwords a vertex, the packet 2
+23de63ee entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 7 fixed stores, 2 live registers)
+23de63ee entry 8 branches (False,) homogeneous fast path, layout 412
+23de63ee entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+23de63ee entry 8 branches (True,) homogeneous fast path, layout 412
+23de63ee entry 85 vertex data 3 quadwords a vertex, the packet 2
+23de63ee entry 85 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+23de63ee entry 85 branches () homogeneous fast path, layout 412
+23de63ee entry 85 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+23de63ee entry 85 branches () homogeneous fast path, layout 412
+23de63ee entry 85 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+23de63ee entry 85 branches () homogeneous fast path, layout 412
+23de63ee entry 85 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+23de63ee entry 85 branches () homogeneous fast path, layout 412
+23de63ee entry 163 vertex data 3 quadwords a vertex, the packet 2
+23de63ee entry 163 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+23de63ee entry 163 branches () homogeneous fast path, layout 412
+a899f32c entry 8 branches (False,) not native: no vertex pattern
+a899f32c entry 8 branches (True,) not native: no vertex pattern
+a899f32c entry 74 branches () not native: too many batch-level branches
+a899f32c entry 144 branches () not native: no vertex pattern
+45121622 entry 8 vertex data 2 quadwords a vertex, the packet 2
+45121622 entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 6 fixed stores, 3 live registers)
+45121622 entry 8 branches (False,) homogeneous fast path, layout 412
+45121622 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 2 live registers)
+45121622 entry 8 branches (True,) homogeneous fast path, layout 412
+45121622 entry 74 vertex data 2 quadwords a vertex, the packet 2
+45121622 entry 74 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+45121622 entry 74 branches () homogeneous fast path, layout 412
+45121622 entry 74 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+45121622 entry 74 branches () homogeneous fast path, layout 412
+45121622 entry 74 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+45121622 entry 74 branches () homogeneous fast path, layout 412
+45121622 entry 74 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+45121622 entry 74 branches () homogeneous fast path, layout 412
+45121622 entry 144 vertex data 2 quadwords a vertex, the packet 2
+45121622 entry 144 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+45121622 entry 144 branches () homogeneous fast path, layout 412
+6fcc31fd entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+6fcc31fd entry 8 branches (False,) homogeneous fast path, layout 4123
+6fcc31fd entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+6fcc31fd entry 8 branches (True,) homogeneous fast path, layout 4123
+6fcc31fd entry 76 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+6fcc31fd entry 76 branches () homogeneous fast path, layout 4123
+6fcc31fd entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+6fcc31fd entry 76 branches () homogeneous fast path, layout 4123
+6fcc31fd entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+6fcc31fd entry 76 branches () homogeneous fast path, layout 4123
+6fcc31fd entry 76 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+6fcc31fd entry 76 branches () homogeneous fast path, layout 4123
+6fcc31fd entry 150 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+6fcc31fd entry 150 branches () homogeneous fast path, layout 4123
+40562e15 entry 8 vertex data 2 quadwords a vertex, the packet 3
+40562e15 entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+40562e15 entry 8 branches (False,) homogeneous fast path, layout 4123
+40562e15 entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+40562e15 entry 8 branches (True,) homogeneous fast path, layout 4123
+40562e15 entry 76 vertex data 2 quadwords a vertex, the packet 3
+40562e15 entry 76 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+40562e15 entry 76 branches () homogeneous fast path, layout 4123
+40562e15 entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+40562e15 entry 76 branches () homogeneous fast path, layout 4123
+40562e15 entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+40562e15 entry 76 branches () homogeneous fast path, layout 4123
+40562e15 entry 76 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+40562e15 entry 76 branches () homogeneous fast path, layout 4123
+40562e15 entry 150 vertex data 2 quadwords a vertex, the packet 3
+40562e15 entry 150 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+40562e15 entry 150 branches () homogeneous fast path, layout 4123
+8fa7f22b entry 8 vertex data 2 quadwords a vertex, the packet 2
+8fa7f22b entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 6 fixed stores, 3 live registers)
+8fa7f22b entry 8 branches (False,) homogeneous fast path, layout 412
+8fa7f22b entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+8fa7f22b entry 8 branches (True,) homogeneous fast path, layout 412
+8fa7f22b entry 76 vertex data 2 quadwords a vertex, the packet 2
+8fa7f22b entry 76 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+8fa7f22b entry 76 branches () homogeneous fast path, layout 412
+8fa7f22b entry 76 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+8fa7f22b entry 76 branches () homogeneous fast path, layout 412
+8fa7f22b entry 76 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+8fa7f22b entry 76 branches () homogeneous fast path, layout 412
+8fa7f22b entry 76 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+8fa7f22b entry 76 branches () homogeneous fast path, layout 412
+8fa7f22b entry 146 vertex data 2 quadwords a vertex, the packet 2
+8fa7f22b entry 146 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+8fa7f22b entry 146 branches () homogeneous fast path, layout 412
+5108cf4a entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+5108cf4a entry 8 branches (False,) homogeneous fast path, layout 4123
+5108cf4a entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+5108cf4a entry 8 branches (True,) homogeneous fast path, layout 4123
+5108cf4a entry 78 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+5108cf4a entry 78 branches () homogeneous fast path, layout 4123
+5108cf4a entry 78 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+5108cf4a entry 78 branches () homogeneous fast path, layout 4123
+5108cf4a entry 78 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+5108cf4a entry 78 branches () homogeneous fast path, layout 4123
+5108cf4a entry 78 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+5108cf4a entry 78 branches () homogeneous fast path, layout 4123
+5108cf4a entry 153 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+5108cf4a entry 153 branches () homogeneous fast path, layout 4123
+f8bc64f3 entry 8 vertex data 3 quadwords a vertex, the packet 2
+f8bc64f3 entry 8 branches (False,) native (2 slots, period 3, peeled 0 + 0, 6 fixed stores, 3 live registers)
+f8bc64f3 entry 8 branches (False,) homogeneous fast path, layout 412
+f8bc64f3 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 2 live registers)
+f8bc64f3 entry 8 branches (True,) homogeneous fast path, layout 412
+f8bc64f3 entry 76 vertex data 3 quadwords a vertex, the packet 2
+f8bc64f3 entry 76 branches () native (2 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+f8bc64f3 entry 76 branches () homogeneous fast path, layout 412
+f8bc64f3 entry 76 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+f8bc64f3 entry 76 branches () homogeneous fast path, layout 412
+f8bc64f3 entry 76 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+f8bc64f3 entry 76 branches () homogeneous fast path, layout 412
+f8bc64f3 entry 76 branches () native (2 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+f8bc64f3 entry 76 branches () homogeneous fast path, layout 412
+f8bc64f3 entry 146 vertex data 3 quadwords a vertex, the packet 2
+f8bc64f3 entry 146 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 0 live registers)
+f8bc64f3 entry 146 branches () homogeneous fast path, layout 412
+59df1939 entry 8 branches (False,) not native: slots differ between runs
+59df1939 entry 8 branches (True,) not native: slots differ between runs
+59df1939 entry 71 branches () not native: slots differ between runs
+59df1939 entry 132 branches () not native: slots differ between runs
+3f40dc83 entry 8 branches (False,) not native: slots differ between runs
+3f40dc83 entry 8 branches (True,) not native: slots differ between runs
+3f40dc83 entry 71 branches () not native: slots differ between runs
+3f40dc83 entry 132 branches () not native: slots differ between runs
+eecffce3 entry 8 branches (False,) not native: slots differ between runs
+eecffce3 entry 8 branches (True,) not native: slots differ between runs
+eecffce3 entry 69 branches () not native: slots differ between runs
+eecffce3 entry 127 branches () not native: slots differ between runs
+780ebfb9 entry 8 branches (False,) not native: slots differ between runs
+780ebfb9 entry 8 branches (True,) not native: slots differ between runs
+780ebfb9 entry 69 branches () not native: slots differ between runs
+780ebfb9 entry 127 branches () not native: slots differ between runs
+a5d477e0 entry 8 branches (False,) not native: no vertex pattern
+a5d477e0 entry 8 branches (True,) not native: no vertex pattern
+a5d477e0 entry 82 branches () not native: too many batch-level branches
+a5d477e0 entry 162 branches () not native: no vertex pattern
+a0961488 entry 8 vertex data 2 quadwords a vertex, the packet 2
+a0961488 entry 8 branches (False,) native (2 slots, period 3, peeled 3 + 0, 7 fixed stores, 3 live registers)
+a0961488 entry 8 branches (False,) homogeneous fast path, layout 412
+a0961488 entry 8 branches (True,) not native: no vertex pattern
+a0961488 entry 92 vertex data 2 quadwords a vertex, the packet 2
+a0961488 entry 92 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a0961488 entry 92 branches () homogeneous fast path, layout 412
+a0961488 entry 92 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a0961488 entry 92 branches () homogeneous fast path, layout 412
+a0961488 entry 92 branches () native (2 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a0961488 entry 92 branches () homogeneous fast path, layout 412
+a0961488 entry 92 branches () native (2 slots, period 1, peeled 3 + 0, 1 fixed stores, 2 live registers)
+a0961488 entry 92 branches () homogeneous fast path, layout 412
+a0961488 entry 177 branches () not native: no vertex pattern
+a1212825 entry 8 vertex data 3 quadwords a vertex, the packet 2
+a1212825 entry 8 branches (False,) not native: fixed stores differ
+a1212825 entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 2 live registers)
+a1212825 entry 8 branches (True,) homogeneous fast path, layout 412
+a1212825 entry 82 vertex data 3 quadwords a vertex, the packet 2
+a1212825 entry 82 branches () native (1 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+a1212825 entry 82 branches () no homogeneous fast path: slot roles ['rgba']
+a1212825 entry 159 vertex data 3 quadwords a vertex, the packet 2
+a1212825 entry 159 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+a1212825 entry 159 branches () homogeneous fast path, layout 412
+d8bfbb85 entry 8 branches (False,) native (3 slots, period 3, peeled 3 + 0, 7 fixed stores, 3 live registers)
+d8bfbb85 entry 8 branches (False,) homogeneous fast path, layout 4123
+d8bfbb85 entry 8 branches (True,) native (3 slots, period 2, peeled 3 + 0, 8 fixed stores, 3 live registers)
+d8bfbb85 entry 8 branches (True,) homogeneous fast path, layout 4123
+d8bfbb85 entry 93 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d8bfbb85 entry 93 branches () homogeneous fast path, layout 4123
+d8bfbb85 entry 93 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d8bfbb85 entry 93 branches () homogeneous fast path, layout 4123
+d8bfbb85 entry 93 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+d8bfbb85 entry 93 branches () homogeneous fast path, layout 4123
+d8bfbb85 entry 93 branches () native (3 slots, period 1, peeled 3 + 0, 1 fixed stores, 2 live registers)
+d8bfbb85 entry 93 branches () homogeneous fast path, layout 4123
+d8bfbb85 entry 180 branches () native (3 slots, period 2, peeled 3 + 0, 2 fixed stores, 2 live registers)
+d8bfbb85 entry 180 branches () homogeneous fast path, layout 4123
+7b283d17 entry 8 branches (False,) not native: no vertex pattern
+7b283d17 entry 8 branches (True,) not native: no vertex pattern
+7b283d17 entry 73 branches () not native: too many batch-level branches
+7b283d17 entry 142 branches () not native: no vertex pattern
+fb28b51e entry 8 vertex data 2 quadwords a vertex, the packet 2
+fb28b51e entry 8 branches (False,) not native: no vertex pattern
+fb28b51e entry 8 branches (True,) native (2 slots, period 1, peeled 2 + 0, 7 fixed stores, 2 live registers)
+fb28b51e entry 8 branches (True,) homogeneous fast path, layout 412
+fb28b51e entry 72 branches () not native: too many batch-level branches
+fb28b51e entry 140 vertex data 2 quadwords a vertex, the packet 2
+fb28b51e entry 140 branches () native (2 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+fb28b51e entry 140 branches () homogeneous fast path, layout 412
+9d7b9307 entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+9d7b9307 entry 8 branches (False,) homogeneous fast path, layout 4123
+9d7b9307 entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+9d7b9307 entry 8 branches (True,) homogeneous fast path, layout 4123
+9d7b9307 entry 76 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+9d7b9307 entry 76 branches () homogeneous fast path, layout 4123
+9d7b9307 entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+9d7b9307 entry 76 branches () homogeneous fast path, layout 4123
+9d7b9307 entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+9d7b9307 entry 76 branches () homogeneous fast path, layout 4123
+9d7b9307 entry 76 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+9d7b9307 entry 76 branches () homogeneous fast path, layout 4123
+9d7b9307 entry 150 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+9d7b9307 entry 150 branches () homogeneous fast path, layout 4123
+c3182ef1 entry 8 vertex data 2 quadwords a vertex, the packet 3
+c3182ef1 entry 8 branches (False,) native (3 slots, period 3, peeled 0 + 0, 6 fixed stores, 4 live registers)
+c3182ef1 entry 8 branches (False,) homogeneous fast path, layout 4123
+c3182ef1 entry 8 branches (True,) native (3 slots, period 1, peeled 2 + 0, 7 fixed stores, 3 live registers)
+c3182ef1 entry 8 branches (True,) homogeneous fast path, layout 4123
+c3182ef1 entry 76 vertex data 2 quadwords a vertex, the packet 3
+c3182ef1 entry 76 branches () native (3 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+c3182ef1 entry 76 branches () homogeneous fast path, layout 4123
+c3182ef1 entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+c3182ef1 entry 76 branches () homogeneous fast path, layout 4123
+c3182ef1 entry 76 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+c3182ef1 entry 76 branches () homogeneous fast path, layout 4123
+c3182ef1 entry 76 branches () native (3 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+c3182ef1 entry 76 branches () homogeneous fast path, layout 4123
+c3182ef1 entry 150 vertex data 2 quadwords a vertex, the packet 3
+c3182ef1 entry 150 branches () native (3 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+c3182ef1 entry 150 branches () homogeneous fast path, layout 4123
+97a70143 entry 8 branches (False, True) native (4 slots, period 1, peeled 2 + 0, 6 fixed stores, 8 live registers)
+97a70143 entry 8 branches (False, True) homogeneous fast path, layout 4123
+97a70143 entry 8 branches (True, False) native (4 slots, period 3, peeled 0 + 0, 5 fixed stores, 3 live registers)
+97a70143 entry 8 branches (True, False) homogeneous fast path, layout 4123
+97a70143 entry 8 branches (True, True) native (4 slots, period 1, peeled 2 + 0, 6 fixed stores, 4 live registers)
+97a70143 entry 8 branches (True, True) homogeneous fast path, layout 4123
+97a70143 entry 8 branches (False, False, False) native (4 slots, period 3, peeled 0 + 0, 5 fixed stores, 7 live registers)
+97a70143 entry 8 branches (False, False, False) homogeneous fast path, layout 4123
+97a70143 entry 8 branches (False, False, True) native (4 slots, period 1, peeled 2 + 0, 6 fixed stores, 8 live registers)
+97a70143 entry 8 branches (False, False, True) homogeneous fast path, layout 4123
+97a70143 entry 95 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+97a70143 entry 95 branches () homogeneous fast path, layout 4123
+97a70143 entry 171 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 2 live registers)
+97a70143 entry 171 branches () homogeneous fast path, layout 4123
+cb90732a entry 8 branches (False, True) native (4 slots, period 1, peeled 2 + 0, 6 fixed stores, 8 live registers)
+cb90732a entry 8 branches (False, True) homogeneous fast path, layout 4123
+cb90732a entry 8 branches (True, False) native (4 slots, period 3, peeled 0 + 0, 5 fixed stores, 4 live registers)
+cb90732a entry 8 branches (True, False) homogeneous fast path, layout 4123
+cb90732a entry 8 branches (True, True) native (4 slots, period 1, peeled 2 + 0, 6 fixed stores, 4 live registers)
+cb90732a entry 8 branches (True, True) homogeneous fast path, layout 4123
+cb90732a entry 8 branches (False, False, False) native (4 slots, period 3, peeled 0 + 0, 5 fixed stores, 8 live registers)
+cb90732a entry 8 branches (False, False, False) homogeneous fast path, layout 4123
+cb90732a entry 8 branches (False, False, True) native (4 slots, period 1, peeled 2 + 0, 6 fixed stores, 8 live registers)
+cb90732a entry 8 branches (False, False, True) homogeneous fast path, layout 4123
+cb90732a entry 95 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 2 live registers)
+cb90732a entry 95 branches () homogeneous fast path, layout 4123
+cb90732a entry 95 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+cb90732a entry 95 branches () homogeneous fast path, layout 4123
+cb90732a entry 95 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+cb90732a entry 95 branches () homogeneous fast path, layout 4123
+cb90732a entry 95 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+cb90732a entry 95 branches () homogeneous fast path, layout 4123
+cb90732a entry 170 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 3 live registers)
+cb90732a entry 170 branches () homogeneous fast path, layout 4123
+a51dd588 entry 8 branches (False, True) not native: no vertex pattern
+a51dd588 entry 8 branches (True, False) not native: no vertex pattern
+a51dd588 entry 8 branches (True, True) not native: no vertex pattern
+a51dd588 entry 8 branches (False, False, False) not native: no vertex pattern
+a51dd588 entry 8 branches (False, False, True) not native: no vertex pattern
+a51dd588 entry 95 branches () not native: too many batch-level branches
+a51dd588 entry 170 branches () not native: no vertex pattern
+2d19851e entry 8 branches (False,) native (4 slots, period 3, peeled 0 + 0, 7 fixed stores, 3 live registers)
+2d19851e entry 8 branches (False,) homogeneous fast path, layout 4123
+2d19851e entry 8 branches (True,) native (4 slots, period 1, peeled 2 + 0, 8 fixed stores, 3 live registers)
+2d19851e entry 8 branches (True,) homogeneous fast path, layout 4123
+2d19851e entry 82 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+2d19851e entry 82 branches () homogeneous fast path, layout 4123
+2d19851e entry 82 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+2d19851e entry 82 branches () homogeneous fast path, layout 4123
+2d19851e entry 82 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+2d19851e entry 82 branches () homogeneous fast path, layout 4123
+2d19851e entry 82 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+2d19851e entry 82 branches () homogeneous fast path, layout 4123
+2d19851e entry 159 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+2d19851e entry 159 branches () homogeneous fast path, layout 4123
+c421c78a entry 8 branches (False,) native (4 slots, period 3, peeled 0 + 0, 8 fixed stores, 2 live registers)
+c421c78a entry 8 branches (False,) homogeneous fast path, layout 4123
+c421c78a entry 8 branches (True,) native (4 slots, period 1, peeled 2 + 0, 9 fixed stores, 1 live registers)
+c421c78a entry 8 branches (True,) homogeneous fast path, layout 4123
+c421c78a entry 89 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 0 live registers)
+c421c78a entry 89 branches () homogeneous fast path, layout 4123
+c421c78a entry 89 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+c421c78a entry 89 branches () homogeneous fast path, layout 4123
+c421c78a entry 89 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 0 live registers)
+c421c78a entry 89 branches () homogeneous fast path, layout 4123
+c421c78a entry 89 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 1 live registers)
+c421c78a entry 89 branches () homogeneous fast path, layout 4123
+c421c78a entry 170 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 0 live registers)
+c421c78a entry 170 branches () homogeneous fast path, layout 4123
+87d02d39 entry 8 branches (False,) native (4 slots, period 3, peeled 0 + 0, 7 fixed stores, 3 live registers)
+87d02d39 entry 8 branches (False,) homogeneous fast path, layout 4123
+87d02d39 entry 8 branches (True,) native (4 slots, period 1, peeled 2 + 0, 8 fixed stores, 2 live registers)
+87d02d39 entry 8 branches (True,) homogeneous fast path, layout 4123
+87d02d39 entry 82 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+87d02d39 entry 82 branches () homogeneous fast path, layout 4123
+87d02d39 entry 82 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+87d02d39 entry 82 branches () homogeneous fast path, layout 4123
+87d02d39 entry 82 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+87d02d39 entry 82 branches () homogeneous fast path, layout 4123
+87d02d39 entry 82 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+87d02d39 entry 82 branches () homogeneous fast path, layout 4123
+87d02d39 entry 159 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+87d02d39 entry 159 branches () homogeneous fast path, layout 4123
+baf9f7f5 entry 8 branches (False,) native (4 slots, period 3, peeled 0 + 0, 8 fixed stores, 3 live registers)
+baf9f7f5 entry 8 branches (False,) homogeneous fast path, layout 4123
+baf9f7f5 entry 8 branches (True,) native (4 slots, period 1, peeled 2 + 0, 9 fixed stores, 2 live registers)
+baf9f7f5 entry 8 branches (True,) homogeneous fast path, layout 4123
+baf9f7f5 entry 90 branches () native (4 slots, period 3, peeled 0 + 0, 1 fixed stores, 1 live registers)
+baf9f7f5 entry 90 branches () homogeneous fast path, layout 4123
+baf9f7f5 entry 90 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+baf9f7f5 entry 90 branches () homogeneous fast path, layout 4123
+baf9f7f5 entry 90 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+baf9f7f5 entry 90 branches () homogeneous fast path, layout 4123
+baf9f7f5 entry 90 branches () native (4 slots, period 1, peeled 0 + 0, 1 fixed stores, 2 live registers)
+baf9f7f5 entry 90 branches () homogeneous fast path, layout 4123
+baf9f7f5 entry 172 branches () native (4 slots, period 1, peeled 2 + 0, 2 fixed stores, 1 live registers)
+baf9f7f5 entry 172 branches () homogeneous fast path, layout 4123
+455de82c entry 8 branches (False,) native (4 slots, period 3, peeled 3 + 0, 7 fixed stores, 4 live registers)
+455de82c entry 8 branches (False,) homogeneous fast path, layout 4123
+455de82c entry 8 branches (True,) not native: kicks [((205, 1, 0), 64), ((74, 0, 0), 64), ((205, 1, 0), 101)]
+455de82c entry 95 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+455de82c entry 95 branches () homogeneous fast path, layout 4123
+455de82c entry 95 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+455de82c entry 95 branches () homogeneous fast path, layout 4123
+455de82c entry 95 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 2 live registers)
+455de82c entry 95 branches () homogeneous fast path, layout 4123
+455de82c entry 95 branches () native (4 slots, period 1, peeled 2 + 0, 1 fixed stores, 3 live registers)
+455de82c entry 95 branches () homogeneous fast path, layout 4123
+455de82c entry 206 branches () not native: kicks [((205, 1, 0), 56), ((74, 0, 0), 56), ((205, 1, 0), 93)]
+6dbbbed3 entry 8 branches (False,) native (3 slots, period 3, peeled 3 + 0, 6 fixed stores, 3 live registers)
+6dbbbed3 entry 8 branches (False,) homogeneous fast path, layout 4123
+6dbbbed3 entry 8 branches (True,) native (3 slots, period 2, peeled 2 + 0, 7 fixed stores, 3 live registers)
+6dbbbed3 entry 8 branches (True,) homogeneous fast path, layout 4123
+6dbbbed3 entry 83 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+6dbbbed3 entry 83 branches () homogeneous fast path, layout 4123
+6dbbbed3 entry 83 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+6dbbbed3 entry 83 branches () homogeneous fast path, layout 4123
+6dbbbed3 entry 83 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+6dbbbed3 entry 83 branches () homogeneous fast path, layout 4123
+6dbbbed3 entry 83 branches () native (3 slots, period 1, peeled 2 + 0, 1 fixed stores, 2 live registers)
+6dbbbed3 entry 83 branches () homogeneous fast path, layout 4123
+6dbbbed3 entry 164 branches () native (3 slots, period 2, peeled 2 + 0, 2 fixed stores, 2 live registers)
+6dbbbed3 entry 164 branches () homogeneous fast path, layout 4123
+94efaa32 entry 8 branches (False,) not native: end inside a side path
+94efaa32 entry 8 branches (True,) not native: side paths branch too deep
+94efaa32 entry 84 branches () not native: too many batch-level branches
+94efaa32 entry 167 branches () not native: side paths branch too deep
+7650020e entry 8 branches (False,) native (4 slots, period 3, peeled 3 + 0, 7 fixed stores, 3 live registers)
+7650020e entry 8 branches (False,) homogeneous fast path, layout 4123
+7650020e entry 8 branches (True,) native (4 slots, period 2, peeled 2 + 0, 8 fixed stores, 3 live registers)
+7650020e entry 8 branches (True,) homogeneous fast path, layout 4123
+7650020e entry 86 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+7650020e entry 86 branches () homogeneous fast path, layout 4123
+7650020e entry 86 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+7650020e entry 86 branches () homogeneous fast path, layout 4123
+7650020e entry 86 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+7650020e entry 86 branches () homogeneous fast path, layout 4123
+7650020e entry 86 branches () native (4 slots, period 1, peeled 2 + 0, 1 fixed stores, 2 live registers)
+7650020e entry 86 branches () homogeneous fast path, layout 4123
+7650020e entry 168 branches () native (4 slots, period 2, peeled 2 + 0, 2 fixed stores, 2 live registers)
+7650020e entry 168 branches () homogeneous fast path, layout 4123
+48e068dc entry 8 branches (False,) not native: end inside a side path
+48e068dc entry 8 branches (True,) not native: side paths branch too deep
+48e068dc entry 88 branches () not native: too many batch-level branches
+48e068dc entry 174 branches () not native: side paths branch too deep
+4d8dde39 entry 8 branches (False,) native (4 slots, period 3, peeled 3 + 0, 7 fixed stores, 3 live registers)
+4d8dde39 entry 8 branches (False,) homogeneous fast path, layout 4123
+4d8dde39 entry 8 branches (True,) native (4 slots, period 2, peeled 2 + 0, 8 fixed stores, 3 live registers)
+4d8dde39 entry 8 branches (True,) homogeneous fast path, layout 4123
+4d8dde39 entry 90 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+4d8dde39 entry 90 branches () homogeneous fast path, layout 4123
+4d8dde39 entry 90 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+4d8dde39 entry 90 branches () homogeneous fast path, layout 4123
+4d8dde39 entry 90 branches () native (4 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+4d8dde39 entry 90 branches () homogeneous fast path, layout 4123
+4d8dde39 entry 90 branches () native (4 slots, period 1, peeled 2 + 0, 1 fixed stores, 2 live registers)
+4d8dde39 entry 90 branches () homogeneous fast path, layout 4123
+4d8dde39 entry 175 branches () native (4 slots, period 2, peeled 2 + 0, 2 fixed stores, 2 live registers)
+4d8dde39 entry 175 branches () homogeneous fast path, layout 4123
+ec6c527a entry 8 branches (False,) not native: no vertex pattern
+ec6c527a entry 8 branches (True,) not native: no vertex pattern
+ec6c527a entry 81 branches () not native: too many batch-level branches
+ec6c527a entry 159 branches () not native: no vertex pattern
+41837816 entry 8 branches (False,) native (3 slots, period 3, peeled 3 + 0, 6 fixed stores, 4 live registers)
+41837816 entry 8 branches (False,) homogeneous fast path, layout 4123
+41837816 entry 8 branches (True,) native (3 slots, period 2, peeled 2 + 0, 7 fixed stores, 4 live registers)
+41837816 entry 8 branches (True,) homogeneous fast path, layout 4123
+41837816 entry 82 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+41837816 entry 82 branches () homogeneous fast path, layout 4123
+41837816 entry 82 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+41837816 entry 82 branches () homogeneous fast path, layout 4123
+41837816 entry 82 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+41837816 entry 82 branches () homogeneous fast path, layout 4123
+41837816 entry 82 branches () native (3 slots, period 1, peeled 2 + 0, 1 fixed stores, 2 live registers)
+41837816 entry 82 branches () homogeneous fast path, layout 4123
+41837816 entry 163 branches () native (3 slots, period 2, peeled 2 + 0, 2 fixed stores, 3 live registers)
+41837816 entry 163 branches () homogeneous fast path, layout 4123
+a447c14d entry 8 vertex data 2 quadwords a vertex, the packet 3
+a447c14d entry 8 branches (False,) native (3 slots, period 3, peeled 3 + 0, 6 fixed stores, 4 live registers)
+a447c14d entry 8 branches (False,) homogeneous fast path, layout 4123
+a447c14d entry 8 branches (True,) native (3 slots, period 2, peeled 2 + 0, 7 fixed stores, 4 live registers)
+a447c14d entry 8 branches (True,) homogeneous fast path, layout 4123
+a447c14d entry 82 vertex data 2 quadwords a vertex, the packet 3
+a447c14d entry 82 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a447c14d entry 82 branches () homogeneous fast path, layout 4123
+a447c14d entry 82 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a447c14d entry 82 branches () homogeneous fast path, layout 4123
+a447c14d entry 82 branches () native (3 slots, period 3, peeled 3 + 0, 1 fixed stores, 1 live registers)
+a447c14d entry 82 branches () homogeneous fast path, layout 4123
+a447c14d entry 82 branches () native (3 slots, period 1, peeled 2 + 0, 1 fixed stores, 2 live registers)
+a447c14d entry 82 branches () homogeneous fast path, layout 4123
+a447c14d entry 163 vertex data 2 quadwords a vertex, the packet 3
+a447c14d entry 163 branches () native (3 slots, period 2, peeled 2 + 0, 2 fixed stores, 3 live registers)
+a447c14d entry 163 branches () homogeneous fast path, layout 4123
+::endgroup::
+::group::Ajustes para arm64 e para o renderizador
+nivel da CPU: 6 copia(s) da funcao ajustadas
+gs_gles.c ajustado: resolucao, cache de shaders, copia escalada
+::endgroup::
+::group::Renderizadores OpenGL ES e Vulkan (backend duplo)
+dual_backend: 47 funcoes despachadas, 75 variaveis compartilhadas
+dual_backend: 75 variaveis fracas nos objetos do Vulkan
+::endgroup::
+::group::Compilar o jogo (2 por vez)
+decodificador MPEG com -O3: code_039.c 
+::endgroup::
+::group::Ligar libiw.so
+::endgroup::
+::group::Drivers Vulkan personalizados (libadrenotools)
+::endgroup::
+::group::Java, recursos e APK
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+::endgroup::
+::group::Assinar
+::endgroup::
+APK pronto: /home/runner/work/DBZIW-Android/DBZIW-Android/out/DBZIW_1.6.apk (11 MB)
